@@ -2,10 +2,16 @@ import { defineSchema, defineTable } from "convex/server"
 import { v } from "convex/values"
 
 export default defineSchema({
+
   invitations: defineTable({
     inviteeName: v.string(),
+    senderName: v.optional(v.string()),
     photoUrl: v.optional(v.string()),
     message: v.optional(v.string()),
+    dateSelected: v.optional(v.string()),
+    timeSelected: v.optional(v.string()),
+    activities: v.optional(v.string()),
+    dressCode: v.optional(v.string()),
     status: v.union(v.literal("PENDING"), v.literal("ACCEPTED"), v.literal("REJECTED")),
     userId: v.optional(v.string()),
     createdAt: v.number(),
@@ -15,10 +21,6 @@ export default defineSchema({
 
   responses: defineTable({
     invitationId: v.id("invitations"),
-    dateSelected: v.optional(v.string()),
-    timeSelected: v.optional(v.string()),
-    activities: v.optional(v.string()),
-    dressCode: v.optional(v.string()),
     message: v.optional(v.string()),
     respondedAt: v.number(),
   })

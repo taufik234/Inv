@@ -4,15 +4,25 @@ import { mutation, query } from "./_generated/server"
 export const create = mutation({
   args: {
     inviteeName: v.string(),
+    senderName: v.optional(v.string()),
     photoUrl: v.optional(v.string()),
     message: v.optional(v.string()),
+    dateSelected: v.optional(v.string()),
+    timeSelected: v.optional(v.string()),
+    activities: v.optional(v.string()),
+    dressCode: v.optional(v.string()),
     userId: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const id = await ctx.db.insert("invitations", {
       inviteeName: args.inviteeName,
+      senderName: args.senderName,
       photoUrl: args.photoUrl,
       message: args.message,
+      dateSelected: args.dateSelected,
+      timeSelected: args.timeSelected,
+      activities: args.activities,
+      dressCode: args.dressCode,
       status: "PENDING",
       userId: args.userId,
       createdAt: Date.now(),

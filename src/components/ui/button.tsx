@@ -9,6 +9,7 @@ const buttonVariants = cva(
     variants: {
       variant: {
         default: "bg-rose-500 text-zinc-50 hover:bg-rose-600 shadow-lg shadow-rose-500/20",
+        cta: "bg-[var(--cta)] text-white hover:brightness-110 shadow-lg shadow-orange-500/20",
         secondary: "bg-zinc-800 text-zinc-100 hover:bg-zinc-700",
         ghost: "text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800",
         outline: "border border-zinc-700 bg-transparent text-zinc-100 hover:bg-zinc-800",

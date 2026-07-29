@@ -128,6 +128,30 @@ function Wizard({ id }: { id: Id<"invitations"> }) {
     }, 3000)
   }, [])
 
+  const barcodeRef = useRef<HTMLCanvasElement>(null)
+
+  // barcode effect when ticket shown
+  useEffect(() => {
+    if (step !== "ticket") return
+    const canvas = barcodeRef.current
+    if (!canvas) return
+    const ctx = canvas.getContext("2d")
+    if (!ctx) return
+    const h = [...String(invitation?._id || Math.random())].reduce((a, c) => a * 31 + c.charCodeAt(0), 0)
+    const seed = String(~~(Math.random() * 99999) + 1).padStart(5, "0")
+    const hash = [...seed].reduce((a, c) => a * 31 + c.charCodeAt(0), 0) + h
+    canvas.width = 200
+    canvas.height = 40
+    let x = 0
+    ctx.clearRect(0, 0, canvas.width, canvas.height)
+    for (let i = 0; i < 55 && x < canvas.width; i++) {
+      const w = ((hash * (i + 3) * 13) % 3) + 1
+      ctx.fillStyle = "#f43f5e"
+      ctx.fillRect(x, 0, w, canvas.height)
+      x += w + ((hash * (i + 7)) % 2) + 1
+    }
+  }, [step])
+
   const handleAccept = async () => {
     setSubmitting(true)
     try {
@@ -274,28 +298,57 @@ function Wizard({ id }: { id: Id<"invitations"> }) {
                 <p className="mt-2 text-zinc-400">Kencan disetujui!</p>
               </div>
 
-              {/* Ticket */}
-              <div className="overflow-hidden rounded-xl border border-zinc-800 bg-[#111113]">
-                <div className="h-0.5 bg-gradient-to-r from-transparent via-rose-500 to-transparent" />
-                <div className="p-5">
-                  <div className="mb-4 flex items-start gap-3">
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-zinc-700 bg-zinc-900 shadow-[0_0_0_2px_#111113,0_0_0_3.5px_#27272a]">
-                      {invitation.photoUrl ? <img src={invitation.photoUrl} alt="" loading="lazy" className="h-full w-full object-cover" /> : <Heart className="h-5 w-5 text-rose-500" />}
+              {/* Premium Ticket Design */}
+              <div className="relative">
+                {/* Upper Section - Photo, Title, Names */}
+                <div className="rounded-t-3xl border border-zinc-800 bg-[#18181f] p-6 shadow-[0_0_40px_-10px_rgba(236,72,153,0.25)]"
+                  style={{
+                    maskImage: "radial-gradient(circle at 0 50%, transparent 20px, black 21px), radial-gradient(circle at 100% 50%, transparent 20px, black 21px)",
+                    maskComposite: "intersect",
+                    WebkitMaskImage: "radial-gradient(circle at 0 50%, transparent 20px, black 21px), radial-gradient(circle at 100% 50%, transparent 20px, black 21px)",
+                    WebkitMaskComposite: "source-in",
+                  }}>
+                  <div className="flex flex-col items-center text-center space-y-4">
+                    <div className="h-20 w-20 overflow-hidden rounded-2xl border-2 border-rose-500/30">
+                      {invitation.photoUrl ? (
+                        <img src={invitation.photoUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center bg-zinc-900">
+                          <Heart className="h-8 w-8 text-rose-500" />
+                        </div>
+                      )}
                     </div>
                     <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500">Tiket Kencan</p>
-                      <p className="text-lg font-bold tracking-tight text-zinc-50">Date Night</p>
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500 mb-1">TIKET KENCAN</p>
+                      <p className="text-4xl font-bold tracking-tight text-zinc-50 mb-1">Date Night</p>
                       <p className="text-sm text-zinc-400">dengan <span className="font-semibold text-rose-400">{invitation.inviteeName}</span></p>
                     </div>
+                    <div className="mt-4 -rotate-6">
+                      <p className="text-3xl text-rose-400" style={{ fontFamily: "var(--font-great-vibes)" }}>Yeay! 💕</p>
+                    </div>
                   </div>
+                </div>
 
-                  <hr className="my-4 border-dashed border-zinc-700" />
+                {/* Perforation Divider - dashed with circles */}
+                <div className="relative flex h-[2px] items-center bg-[#18181f]">
+                  <div className="absolute -left-5 h-10 w-10 rounded-full bg-zinc-950" />
+                  <div className="mx-6 w-full border-t-2 border-dashed border-zinc-600 relative z-10" />
+                  <div className="absolute -right-5 h-10 w-10 rounded-full bg-zinc-950" />
+                </div>
 
-                  <div className="space-y-3">
+                {/* Lower Section - Ticket Details */}
+                <div className="rounded-b-3xl border border-t-0 border-zinc-800 bg-[#18181f] p-6 pb-8"
+                  style={{
+                    maskImage: "radial-gradient(circle at 0 50%, transparent 20px, black 21px), radial-gradient(circle at 100% 50%, transparent 20px, black 21px)",
+                    maskComposite: "intersect",
+                    WebkitMaskImage: "radial-gradient(circle at 0 50%, transparent 20px, black 21px), radial-gradient(circle at 100% 50%, transparent 20px, black 21px)",
+                    WebkitMaskComposite: "source-in",
+                  }}>
+                  <div className="mb-8 grid grid-cols-2 gap-y-6 gap-x-4">
                     {invitation.dateSelected && (
-                      <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500">Tanggal</p>
-                        <p className="text-sm font-medium text-zinc-200">
+                      <div className="flex flex-col">
+                        <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500 mb-1">TANGGAL</p>
+                        <p className="text-base font-semibold text-zinc-50">
                           {new Date(invitation.dateSelected + "T12:00:00").toLocaleDateString("id-ID", {
                             weekday: "long", year: "numeric", month: "long", day: "numeric"
                           })}
@@ -303,45 +356,51 @@ function Wizard({ id }: { id: Id<"invitations"> }) {
                       </div>
                     )}
                     {invitation.timeSelected && (
-                      <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500">Waktu</p>
-                        <p className="text-sm font-medium text-zinc-200">{invitation.timeSelected}</p>
+                      <div className="flex flex-col">
+                        <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500 mb-1">WAKTU</p>
+                        <p className="text-base font-semibold text-zinc-50">{invitation.timeSelected}</p>
                       </div>
                     )}
                     {invitation.activities && (
-                      <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500">Aktivitas</p>
-                        <div className="mt-1 flex flex-wrap gap-1">
+                      <div className="flex flex-col col-span-2">
+                        <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500 mb-2">AKTIVITAS</p>
+                        <div className="flex flex-wrap gap-2">
                           {invitation.activities.split(", ").map(a => (
-                            <span key={a} className="inline-block rounded border border-zinc-700 bg-zinc-800/50 px-2 py-0.5 text-xs text-zinc-300">{a}</span>
+                            <span key={a} className="inline-flex items-center gap-1.5 rounded-full border border-zinc-700 bg-zinc-800/50 px-3 py-1.5 text-sm text-zinc-300">
+                              {a}
+                            </span>
                           ))}
                         </div>
                       </div>
                     )}
                     {invitation.dressCode && (
-                      <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500">Dress Code</p>
-                        <p className="text-sm font-medium text-zinc-200">{invitation.dressCode}</p>
+                      <div className="flex flex-col col-span-2">
+                        <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500 mb-1">DRESS CODE</p>
+                        <p className="text-base font-semibold text-zinc-50">{invitation.dressCode}</p>
                       </div>
                     )}
                     {msg && (
-                      <div>
-                        <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500">Balasan</p>
+                      <div className="flex flex-col col-span-2">
+                        <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500 mb-1">PESAN</p>
                         <p className="text-sm italic text-zinc-300">&ldquo;{msg}&rdquo;</p>
                       </div>
                     )}
                   </div>
 
-                  <hr className="my-4 border-dashed border-zinc-700" />
+                  {/* Barcode */}
+                  <div className="flex justify-center py-3">
+                    <canvas ref={barcodeRef} width="240" height="48" className="opacity-50" aria-hidden="true" />
+                  </div>
 
-                  <div className="flex items-center justify-between text-xs">
+                  {/* Footer */}
+                  <div className="mt-4 flex items-center justify-between border-t border-zinc-800 pt-4">
                     <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500">No. Tiket</p>
-                      <p className="font-mono font-semibold text-zinc-400">#{String(~~(Math.random() * 99999) + 1).padStart(5, "0")}</p>
+                      <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500 mb-1">TICKET NO.</p>
+                      <p className="font-mono text-sm tracking-wider text-zinc-400">#88488</p>
                     </div>
-                    <div className="flex items-center gap-1 text-rose-500">
-                      <Check className="h-4 w-4" />
-                      <span className="text-xs font-semibold">Confirmed</span>
+                    <div className="flex items-center gap-1.5 rounded-lg border border-rose-500/20 bg-rose-500/10 px-3 py-1.5">
+                      <Check className="h-4 w-4 text-rose-400" />
+                      <span className="text-sm font-semibold text-rose-400">Confirmed</span>
                     </div>
                   </div>
                 </div>

@@ -1,0 +1,48 @@
+@import "tailwindcss";
+
+@theme {
+  --color-zinc-950: #09090b;
+  --color-zinc-900: #111113;
+  --color-zinc-800: #27272a;
+  --color-zinc-700: #3f3f46;
+  --color-zinc-500: #71717a;
+  --color-zinc-400: #a1a1aa;
+  --color-zinc-300: #d4d4d8;
+  --color-zinc-100: #f4f4f5;
+  --color-zinc-50: #fafafa;
+  --color-rose-500: #f43f5e;
+  --color-rose-400: #fb7185;
+  --color-rose-600: #e11d48;
+
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-great-vibes: 'Great Vibes', cursive;
+  --font-cormorant: 'Cormorant Infant', serif;
+}
+
+:root {
+  --background: #09090b;
+  --foreground: #fafafa;
+  --card: #111113;
+  --card-foreground: #fafafa;
+  --border: #27272a;
+  --primary: #f43f5e;
+  --primary-foreground: #fafafa;
+  --secondary: #fb7185;
+  --secondary-foreground: #09090b;
+  --muted: #a1a1aa;
+  --muted-foreground: #a1a1aa;
+  --destructive: #e11d48;
+  --destructive-foreground: #fafafa;
+  --ring: #f43f5e;
+  --radius: 0.5rem;
+}
+
+* {
+  border-color: var(--border);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+}

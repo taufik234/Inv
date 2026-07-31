@@ -5,8 +5,9 @@ import { useParams } from "react-router-dom"
 import { useQuery, useMutation } from "convex/react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Helmet } from "react-helmet-async"
-import { Heart, Loader2, Sparkles, Check } from "lucide-react"
+import { Heart, Loader2 } from "lucide-react"
 import { Button } from "../components/ui/button"
+import { TicketCard } from "../components/ticket-card"
 import { api } from "../../convex/_generated/api"
 import type { Id } from "../../convex/_generated/dataModel"
 
@@ -128,30 +129,6 @@ function Wizard({ id }: { id: Id<"invitations"> }) {
     }, 3000)
   }, [])
 
-  const barcodeRef = useRef<HTMLCanvasElement>(null)
-
-  // barcode effect when ticket shown
-  useEffect(() => {
-    if (step !== "ticket") return
-    const canvas = barcodeRef.current
-    if (!canvas) return
-    const ctx = canvas.getContext("2d")
-    if (!ctx) return
-    const h = [...String(invitation?._id || Math.random())].reduce((a, c) => a * 31 + c.charCodeAt(0), 0)
-    const seed = String(~~(Math.random() * 99999) + 1).padStart(5, "0")
-    const hash = [...seed].reduce((a, c) => a * 31 + c.charCodeAt(0), 0) + h
-    canvas.width = 200
-    canvas.height = 40
-    let x = 0
-    ctx.clearRect(0, 0, canvas.width, canvas.height)
-    for (let i = 0; i < 55 && x < canvas.width; i++) {
-      const w = ((hash * (i + 3) * 13) % 3) + 1
-      ctx.fillStyle = "#f43f5e"
-      ctx.fillRect(x, 0, w, canvas.height)
-      x += w + ((hash * (i + 7)) % 2) + 1
-    }
-  }, [step])
-
   const handleAccept = async () => {
     setSubmitting(true)
     try {
@@ -190,7 +167,7 @@ function Wizard({ id }: { id: Id<"invitations"> }) {
     )
   }
 
-  const ogTitle = `Undangan untuk ${invitation.inviteeName} 💕`
+  const ogTitle = `Undangan untuk ${invitation.inviteeName}`
   const ogDesc = invitation.message || `Seseorang spesial mengajak ${invitation.inviteeName} kencan. Mau?`
 
   return (
@@ -210,7 +187,7 @@ function Wizard({ id }: { id: Id<"invitations"> }) {
         {invitation.photoUrl && <meta name="twitter:image" content={invitation.photoUrl} />}
       </Helmet>
 
-      <canvas ref={canvasRef} className="pointer-events-none fixed inset-0 z-50" />
+      {step === "ticket" && <canvas ref={canvasRef} className="pointer-events-none fixed inset-0 z-50" />}
       <div className="pointer-events-none fixed inset-0 flex items-center justify-center">
         <div className="h-[500px] w-[500px] rounded-full bg-rose-500/5 blur-[120px]" />
       </div>
@@ -228,7 +205,7 @@ function Wizard({ id }: { id: Id<"invitations"> }) {
             <motion.div key="proposal" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.3 }} className="flex w-full flex-col items-center">
               <div className="mb-6 flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border-2 border-zinc-700 bg-zinc-900 shadow-[0_0_0_3px_#09090b,0_0_0_5px_#27272a]">
                 {invitation.photoUrl ? (
-                  <img src={invitation.photoUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
+                  <img src={invitation.photoUrl} alt={`Foto ${invitation.inviteeName}`} className="h-full w-full object-cover" />
                 ) : (
                   <Heart className="h-10 w-10 text-rose-500" />
                 )}
@@ -246,7 +223,9 @@ function Wizard({ id }: { id: Id<"invitations"> }) {
 
               {/* Pesan balasan */}
               <div className="mb-4 w-full">
+                <label htmlFor="reply-msg" className="sr-only">Tulis jawabanmu (opsional)</label>
                 <textarea
+                  id="reply-msg"
                   rows={2}
                   placeholder="Tulis jawabanmu di sini... (opsional)"
                   value={msg}
@@ -258,7 +237,7 @@ function Wizard({ id }: { id: Id<"invitations"> }) {
               <div className="w-full space-y-3">
                 {trapHints && (
                   <div className="animate-[wobble_0.4s_ease] rounded-lg border border-rose-500/30 bg-rose-500/10 p-3 text-center text-xs text-rose-400">
-                    Pencet &ldquo;Mau banget!&rdquo; aja 💪
+                    Pencet &ldquo;Mau banget!&rdquo; aja ya
                   </div>
                 )}
 
@@ -273,7 +252,9 @@ function Wizard({ id }: { id: Id<"invitations"> }) {
                     onClick={trapMove}
                     onMouseOver={trapMove}
                     onTouchStart={trapMove}
-                    className={`h-10 rounded-md px-4 text-sm font-medium transition-all duration-150 ${
+                    aria-hidden={trapped}
+                    tabIndex={trapped ? -1 : 0}
+                    className={`min-h-11 rounded-md px-4 text-sm font-medium transition-all duration-150 ${
                       trapped
                         ? "fixed z-[9999] border border-rose-500/30 bg-rose-500/10 text-rose-400"
                         : "w-full border border-zinc-700 bg-transparent text-zinc-500 hover:bg-zinc-800 hover:text-zinc-400"
@@ -289,124 +270,25 @@ function Wizard({ id }: { id: Id<"invitations"> }) {
 
           {/* ═══ TICKET ═══ */}
           {step === "ticket" && (
-            <motion.div key="ticket" initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.4 }} className="w-full">
-              <div className="mb-6 text-center">
-                <Sparkles className="mx-auto mb-2 h-8 w-8 text-rose-400" />
-                <h1 className="text-4xl text-rose-400" style={{ fontFamily: "var(--font-great-vibes)" }}>
-                  Yeay! 💕
-                </h1>
-                <p className="mt-2 text-zinc-400">Kencan disetujui!</p>
-              </div>
-
-              {/* Premium Ticket Design */}
-              <div className="relative">
-                {/* Upper Section - Photo, Title, Names */}
-                <div className="rounded-t-3xl border border-zinc-800 bg-[#18181f] p-6 shadow-[0_0_40px_-10px_rgba(236,72,153,0.25)]"
-                  style={{
-                    maskImage: "radial-gradient(circle at 0 50%, transparent 20px, black 21px), radial-gradient(circle at 100% 50%, transparent 20px, black 21px)",
-                    maskComposite: "intersect",
-                    WebkitMaskImage: "radial-gradient(circle at 0 50%, transparent 20px, black 21px), radial-gradient(circle at 100% 50%, transparent 20px, black 21px)",
-                    WebkitMaskComposite: "source-in",
-                  }}>
-                  <div className="flex flex-col items-center text-center space-y-4">
-                    <div className="h-20 w-20 overflow-hidden rounded-2xl border-2 border-rose-500/30">
-                      {invitation.photoUrl ? (
-                        <img src={invitation.photoUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
-                      ) : (
-                        <div className="flex h-full w-full items-center justify-center bg-zinc-900">
-                          <Heart className="h-8 w-8 text-rose-500" />
-                        </div>
-                      )}
-                    </div>
-                    <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-zinc-500 mb-1">TIKET KENCAN</p>
-                      <p className="text-4xl font-bold tracking-tight text-zinc-50 mb-1">Date Night</p>
-                      <p className="text-sm text-zinc-400">dengan <span className="font-semibold text-rose-400">{invitation.inviteeName}</span></p>
-                    </div>
-                    <div className="mt-4 -rotate-6">
-                      <p className="text-3xl text-rose-400" style={{ fontFamily: "var(--font-great-vibes)" }}>Yeay! 💕</p>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Perforation Divider - dashed with circles */}
-                <div className="relative flex h-[2px] items-center bg-[#18181f]">
-                  <div className="absolute -left-5 h-10 w-10 rounded-full bg-zinc-950" />
-                  <div className="mx-6 w-full border-t-2 border-dashed border-zinc-600 relative z-10" />
-                  <div className="absolute -right-5 h-10 w-10 rounded-full bg-zinc-950" />
-                </div>
-
-                {/* Lower Section - Ticket Details */}
-                <div className="rounded-b-3xl border border-t-0 border-zinc-800 bg-[#18181f] p-6 pb-8"
-                  style={{
-                    maskImage: "radial-gradient(circle at 0 50%, transparent 20px, black 21px), radial-gradient(circle at 100% 50%, transparent 20px, black 21px)",
-                    maskComposite: "intersect",
-                    WebkitMaskImage: "radial-gradient(circle at 0 50%, transparent 20px, black 21px), radial-gradient(circle at 100% 50%, transparent 20px, black 21px)",
-                    WebkitMaskComposite: "source-in",
-                  }}>
-                  <div className="mb-8 grid grid-cols-2 gap-y-6 gap-x-4">
-                    {invitation.dateSelected && (
-                      <div className="flex flex-col">
-                        <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500 mb-1">TANGGAL</p>
-                        <p className="text-base font-semibold text-zinc-50">
-                          {new Date(invitation.dateSelected + "T12:00:00").toLocaleDateString("id-ID", {
-                            weekday: "long", year: "numeric", month: "long", day: "numeric"
-                          })}
-                        </p>
-                      </div>
-                    )}
-                    {invitation.timeSelected && (
-                      <div className="flex flex-col">
-                        <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500 mb-1">WAKTU</p>
-                        <p className="text-base font-semibold text-zinc-50">{invitation.timeSelected}</p>
-                      </div>
-                    )}
-                    {invitation.activities && (
-                      <div className="flex flex-col col-span-2">
-                        <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500 mb-2">AKTIVITAS</p>
-                        <div className="flex flex-wrap gap-2">
-                          {invitation.activities.split(", ").map(a => (
-                            <span key={a} className="inline-flex items-center gap-1.5 rounded-full border border-zinc-700 bg-zinc-800/50 px-3 py-1.5 text-sm text-zinc-300">
-                              {a}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-                    {invitation.dressCode && (
-                      <div className="flex flex-col col-span-2">
-                        <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500 mb-1">DRESS CODE</p>
-                        <p className="text-base font-semibold text-zinc-50">{invitation.dressCode}</p>
-                      </div>
-                    )}
-                    {msg && (
-                      <div className="flex flex-col col-span-2">
-                        <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500 mb-1">PESAN</p>
-                        <p className="text-sm italic text-zinc-300">&ldquo;{msg}&rdquo;</p>
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Barcode */}
-                  <div className="flex justify-center py-3">
-                    <canvas ref={barcodeRef} width="240" height="48" className="opacity-50" aria-hidden="true" />
-                  </div>
-
-                  {/* Footer */}
-                  <div className="mt-4 flex items-center justify-between border-t border-zinc-800 pt-4">
-                    <div>
-                      <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500 mb-1">TICKET NO.</p>
-                      <p className="font-mono text-sm tracking-wider text-zinc-400">#88488</p>
-                    </div>
-                    <div className="flex items-center gap-1.5 rounded-lg border border-rose-500/20 bg-rose-500/10 px-3 py-1.5">
-                      <Check className="h-4 w-4 text-rose-400" />
-                      <span className="text-sm font-semibold text-rose-400">Confirmed</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <p className="mt-4 text-center text-xs text-zinc-600">Tangkapan layar tiket ini sebagai bukti 📸</p>
+            <motion.div key="ticket" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} className="w-full">
+              <TicketCard
+                invitation={{
+                  _id: id,
+                  senderName: invitation.senderName,
+                  inviteeName: invitation.inviteeName,
+                  dateSelected: invitation.dateSelected,
+                  timeSelected: invitation.timeSelected,
+                  locationName: invitation.locationName,
+                  locationUrl: invitation.locationUrl,
+                  activities: invitation.activities,
+                  dressCode: invitation.dressCode,
+                  message: msg || invitation.message || undefined,
+                  photoUrl: invitation.photoUrl,
+                }}
+              />
+              <p className="mt-4 text-center font-mono text-[11px] text-zinc-400">
+                screenshot to save pass
+              </p>
             </motion.div>
           )}
         </AnimatePresence>

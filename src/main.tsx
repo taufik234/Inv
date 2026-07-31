@@ -7,9 +7,7 @@ import App from "./App"
 import { authClient } from "./lib/auth-client"
 import "./globals.css"
 
-const convex = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL!, {
-  expectAuth: true,
-})
+const convex = new ConvexReactClient(import.meta.env.VITE_CONVEX_URL!)
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>

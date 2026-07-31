@@ -10,6 +10,10 @@ export default defineSchema({
     message: v.optional(v.string()),
     dateSelected: v.optional(v.string()),
     timeSelected: v.optional(v.string()),
+    locationName: v.optional(v.string()),
+    locationUrl: v.optional(v.string()),
+    // legacy field — dokumen lama masih pakai ini
+    location: v.optional(v.string()),
     activities: v.optional(v.string()),
     dressCode: v.optional(v.string()),
     status: v.union(v.literal("PENDING"), v.literal("ACCEPTED"), v.literal("REJECTED")),

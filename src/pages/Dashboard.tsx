@@ -10,6 +10,8 @@ import {
   Plus,
   Trash2,
   ExternalLink,
+  Copy,
+  Check,
   Clock,
   CheckCircle,
   XCircle,
@@ -39,9 +41,29 @@ export default function Dashboard() {
     currentUser?._id ? { userId: currentUser._id } : "skip"
   )
 
+  const [copiedId, setCopiedId] = useState<string | null>(null)
+
   const handleDelete = async (id: Id<"invitations">) => {
     if (!confirm("Hapus undangan ini?")) return
     try { await deleteInvitation({ id }) } catch { /* silent */ }
+  }
+
+  const handleCopyLink = async (id: string) => {
+    const url = `${window.location.origin}/i/${id}`
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(url)
+      } else {
+        const ta = document.createElement("textarea")
+        ta.value = url
+        document.body.appendChild(ta)
+        ta.select()
+        document.execCommand("copy")
+        document.body.removeChild(ta)
+      }
+      setCopiedId(id)
+      setTimeout(() => setCopiedId(null), 2000)
+    } catch { /* silent */ }
   }
 
   const handleSignOut = async () => {
@@ -199,6 +221,19 @@ export default function Dashboard() {
                       </td>
                       <td className="px-4 py-3 text-right">
                         <div className="flex items-center justify-end gap-1">
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-zinc-500 hover:text-rose-400"
+                            title={copiedId === inv._id ? "Tersalin!" : "Salin link undangan"}
+                            onClick={() => handleCopyLink(inv._id)}
+                          >
+                            {copiedId === inv._id ? (
+                              <Check className="h-4 w-4 text-emerald-400" />
+                            ) : (
+                              <Copy className="h-4 w-4" />
+                            )}
+                          </Button>
                           <Button
                             variant="ghost"
                             size="icon"

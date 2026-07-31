@@ -7,7 +7,7 @@ import { motion, AnimatePresence } from "framer-motion"
 import {
   Heart, Upload, ArrowRight, ArrowLeft, Sun, Sunset, Moon, Coffee,
   Film, Music, Pizza, Gamepad2, BookHeart, Laugh, Baby,
-  Shirt, ShirtIcon, Glasses, Gem, Check, Sparkles,
+  Shirt, ShirtIcon, Glasses, Gem, Sparkles,
 } from "lucide-react"
 import { Button } from "../components/ui/button"
 import { Input } from "../components/ui/input"
@@ -27,10 +27,10 @@ const ACTIVITIES = [
   { icon: Baby, label: "Main" },
 ]
 const TIMES = [
-  { icon: Coffee, label: "Pagi", value: "Pagi (07:00-11:00)" },
-  { icon: Sun, label: "Siang", value: "Siang (11:00-15:00)" },
-  { icon: Sunset, label: "Sore", value: "Sore (15:00-18:00)" },
-  { icon: Moon, label: "Malam", value: "Malam (18:00-22:00)" },
+  { icon: Coffee, label: "Pagi", value: "Pagi", hours: [6, 7, 8, 9, 10] },
+  { icon: Sun, label: "Siang", value: "Siang", hours: [11, 12, 13, 14] },
+  { icon: Sunset, label: "Sore", value: "Sore", hours: [15, 16, 17] },
+  { icon: Moon, label: "Malam", value: "Malam", hours: [18, 19, 20, 21, 22] },
 ]
 const DRESS_ITEMS = [
   { icon: Shirt, label: "Casual" },
@@ -42,10 +42,6 @@ const DRESS_ITEMS = [
 function today() {
   const d = new Date()
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`
-}
-function now() {
-  const d = new Date()
-  return `${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`
 }
 
 const slide = { enter: { opacity: 0, x: 40 }, center: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -40 } }
@@ -71,7 +67,9 @@ export default function GuestCreate() {
 
   const [date, setDate] = useState(today())
   const [timeSlot, setTimeSlot] = useState("")
-  const [customTime, setCustomTime] = useState(now())
+  const [specificTime, setSpecificTime] = useState("")
+  const [locationName, setLocationName] = useState("")
+  const [locationUrl, setLocationUrl] = useState("")
 
   const [activities, setActivities] = useState<string[]>([])
 
@@ -97,7 +95,7 @@ export default function GuestCreate() {
 
   const goTo = (s: Step) => {
     setStep(s)
-    window.scrollTo({ top: 0, behavior: "instant" })
+    window.scrollTo({ top: 0, behavior: "auto" })
   }
 
   const handleSubmit = async () => {
@@ -110,7 +108,9 @@ export default function GuestCreate() {
         photoUrl: photoPreview || undefined,
         message: message.trim() || undefined,
         dateSelected: date || undefined,
-        timeSelected: timeSlot || customTime || undefined,
+        timeSelected: timeSlot && specificTime ? `${timeSlot} • ${specificTime}` : undefined,
+        locationName: locationName.trim() || undefined,
+        locationUrl: locationUrl.trim() || undefined,
         activities: activities.length ? activities.join(", ") : undefined,
         dressCode: dressCode || undefined,
         userId,
@@ -159,18 +159,20 @@ export default function GuestCreate() {
 
               <div className="space-y-4">
                 <div>
-                  <Label>Foto (opsional)</Label>
+                  <Label htmlFor="photo">Foto (opsional)</Label>
                   <div className="mt-1.5">
                     {photoPreview ? (
                       <div className="relative overflow-hidden rounded-lg">
-                        <img src={photoPreview} alt="Preview" loading="lazy" className="h-36 w-full object-cover" />
-                        <button type="button" onClick={() => setPhotoPreview(null)} className="absolute right-2 top-2 rounded-full bg-zinc-900/80 px-2 py-0.5 text-xs text-zinc-400">Hapus</button>
+                        <img src={photoPreview} alt="Pratinjau foto doi" className="h-36 w-full object-cover" />
+                        <button type="button" onClick={() => setPhotoPreview(null)} className="absolute right-2 top-2 rounded-full bg-zinc-900/80 px-3 py-1.5 text-xs text-zinc-400 hover:text-zinc-100">
+                          Hapus
+                        </button>
                       </div>
                     ) : (
-                      <label className="flex cursor-pointer flex-col items-center gap-2 rounded-lg border border-dashed border-zinc-700 py-6 text-zinc-500 hover:border-zinc-500">
+                      <label htmlFor="photo" className="flex min-h-14 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-zinc-700 py-6 text-zinc-500 hover:border-zinc-500">
                         <Upload className="h-5 w-5" />
                         <span className="text-xs">Upload foto doi (maks 1 MB)</span>
-                        <input type="file" accept="image/*" className="hidden" onChange={handlePhoto} />
+                        <input id="photo" type="file" accept="image/*" className="hidden" onChange={handlePhoto} />
                       </label>
                     )}
                     {photoError && <p className="mt-1 text-xs text-rose-400">{photoError}</p>}
@@ -178,18 +180,18 @@ export default function GuestCreate() {
                 </div>
 
                 <div>
-                  <Label>Nama doi <span className="text-rose-500">*</span></Label>
-                  <Input value={inviteeName} onChange={e => setInviteeName(e.target.value)} placeholder="Contoh: Raka" className="mt-1" />
+                  <Label htmlFor="inviteeName">Nama doi <span className="text-rose-500">*</span></Label>
+                  <Input id="inviteeName" value={inviteeName} onChange={e => setInviteeName(e.target.value)} placeholder="Contoh: Raka" className="mt-1" />
                 </div>
 
                 <div>
-                  <Label>Nama kamu</Label>
-                  <Input value={senderName} onChange={e => setSenderName(e.target.value)} placeholder="Contoh: Nora" className="mt-1" />
+                  <Label htmlFor="senderName">Nama kamu</Label>
+                  <Input id="senderName" value={senderName} onChange={e => setSenderName(e.target.value)} placeholder="Contoh: Nora" className="mt-1" />
                 </div>
 
                 <div>
-                  <Label>Pesan (opsional)</Label>
-                  <Textarea value={message} onChange={e => setMessage(e.target.value)} placeholder="Mau kencan? 😊" className="mt-1" rows={2} />
+                  <Label htmlFor="message">Pesan (opsional)</Label>
+                  <Textarea id="message" value={message} onChange={e => setMessage(e.target.value)} placeholder="Tulis pesan manis di sini..." className="mt-1" rows={2} />
                 </div>
 
                 <Button className="w-full" size="lg" disabled={!inviteeName.trim()} onClick={() => goTo(1)}>
@@ -206,24 +208,70 @@ export default function GuestCreate() {
               <p className="mb-5 text-xs text-zinc-400">Kapan kamu mau ngajak kencan?</p>
 
               <div className="mb-4">
-                <Label>Tanggal</Label>
-                <input type="date" value={date} onChange={e => setDate(e.target.value)} min={today()}
+                <Label htmlFor="date">Tanggal</Label>
+                <input id="date" type="date" value={date} onChange={e => setDate(e.target.value)} min={today()}
                   className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-50 [color-scheme:dark]" />
               </div>
 
               <div className="mb-4">
-                <Label>Waktu</Label>
+                <Label>Waktu (pilih slot dulu)</Label>
                 <div className="mt-1 grid grid-cols-2 gap-2">
-                  {TIMES.map(t => (
-                    <button key={t.value} onClick={() => { setTimeSlot(t.value === timeSlot ? "" : t.value); setCustomTime("") }}
-                      className={`rounded-lg border p-2.5 text-xs transition-all ${timeSlot === t.value ? "border-rose-500/40 bg-rose-500/10 text-rose-400" : "border-zinc-700 bg-zinc-900 text-zinc-400 hover:bg-zinc-800"}`}>
-                      <t.icon className="mx-auto mb-1 h-4 w-4" />
-                      {t.label}
-                    </button>
-                  ))}
+                  {TIMES.map(t => {
+                    const active = timeSlot === t.value
+                    return (
+                      <button key={t.value} onClick={() => { setTimeSlot(active ? "" : t.value); setSpecificTime("") }}
+                        aria-pressed={active}
+                        className={`flex min-h-12 flex-col items-center justify-center rounded-lg border p-2.5 text-xs transition-all ${active ? "border-rose-500/40 bg-rose-500/10 text-rose-400" : "border-zinc-700 bg-zinc-900 text-zinc-400 hover:bg-zinc-800"}`}>
+                        <t.icon className="mb-1 h-4 w-4" />
+                        {t.label}
+                      </button>
+                    )
+                  })}
                 </div>
-                <input type="time" value={customTime} onChange={e => { setCustomTime(e.target.value); setTimeSlot("") }}
-                  className="mt-2 w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-50 [color-scheme:dark]" />
+              </div>
+
+              {timeSlot && (
+                <div className="mb-4">
+                  <Label htmlFor="specificTime">Jam spesifik</Label>
+                  <select
+                    id="specificTime"
+                    value={specificTime}
+                    onChange={e => setSpecificTime(e.target.value)}
+                    className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-50 focus:border-rose-500 focus:outline-none"
+                  >
+                    <option value="">Pilih jam...</option>
+                    {TIMES.find(t => t.value === timeSlot)?.hours.map(h => (
+                      <option key={h} value={`${h}:00`}>{`${String(h).padStart(2, "0")}:00`}</option>
+                    ))}
+                  </select>
+                  {timeSlot === "Pagi" && <p className="mt-1 text-xs text-zinc-500">Jam 06:00 - 10:00</p>}
+                  {timeSlot === "Siang" && <p className="mt-1 text-xs text-zinc-500">Jam 11:00 - 14:00</p>}
+                  {timeSlot === "Sore" && <p className="mt-1 text-xs text-zinc-500">Jam 15:00 - 17:00</p>}
+                  {timeSlot === "Malam" && <p className="mt-1 text-xs text-zinc-500">Jam 18:00 - 22:00</p>}
+                </div>
+              )}
+
+              <div className="mb-4 space-y-3">
+                <div>
+                  <Label htmlFor="locationName">Nama Lokasi</Label>
+                  <Input
+                    id="locationName"
+                    value={locationName}
+                    onChange={e => setLocationName(e.target.value)}
+                    placeholder="Contoh: Kafe Senja, Bandung"
+                    className="mt-1"
+                  />
+                </div>
+                <div>
+                  <Label htmlFor="locationUrl">Link Google Maps <span className="text-zinc-500">(opsional)</span></Label>
+                  <Input
+                    id="locationUrl"
+                    value={locationUrl}
+                    onChange={e => setLocationUrl(e.target.value)}
+                    placeholder="https://maps.google.com/?q=..."
+                    className="mt-1"
+                  />
+                </div>
               </div>
 
               <div className="flex gap-2">
@@ -244,9 +292,10 @@ export default function GuestCreate() {
                   const active = activities.includes(a.label)
                   return (
                     <button key={a.label} onClick={() => toggleActivity(a.label)}
-                      className={`relative rounded-lg border p-3 text-center text-xs transition-all ${active ? "border-rose-500/40 bg-rose-500/10 text-rose-400" : "border-zinc-700 bg-zinc-900 text-zinc-400 hover:bg-zinc-800"}`}>
+                      aria-pressed={active}
+                      className={`relative flex min-h-14 flex-col items-center justify-center rounded-lg border p-3 text-center text-xs transition-all ${active ? "border-rose-500/40 bg-rose-500/10 text-rose-400" : "border-zinc-700 bg-zinc-900 text-zinc-400 hover:bg-zinc-800"}`}>
                       {active && <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[8px] text-white">✓</span>}
-                      <a.icon className="mx-auto mb-1 h-5 w-5" />
+                      <a.icon className="mb-1 h-5 w-5" />
                       {a.label}
                     </button>
                   )
@@ -267,19 +316,26 @@ export default function GuestCreate() {
               <p className="mb-5 text-xs text-zinc-400">Biar kamu dan doi kompak</p>
 
               <div className="mb-4 space-y-2">
-                {DRESS_ITEMS.map(d => (
-                  <button key={d.label} onClick={() => setDressCode(d.label === dressCode ? "" : d.label)}
-                    className={`flex w-full items-center gap-3 rounded-lg border p-3 text-sm transition-all ${dressCode === d.label ? "border-rose-500/40 bg-rose-500/10" : "border-zinc-700 bg-zinc-900 hover:bg-zinc-800"}`}>
-                    <d.icon className={`h-5 w-5 ${dressCode === d.label ? "text-rose-400" : "text-zinc-400"}`} />
-                    <span className={`flex-1 ${dressCode === d.label ? "text-zinc-100" : "text-zinc-400"}`}>{d.label}</span>
-                    <div className={`flex h-4 w-4 items-center justify-center rounded-full border ${dressCode === d.label ? "border-rose-500 bg-rose-500" : "border-zinc-600"}`}>
-                      {dressCode === d.label && <div className="h-1.5 w-1.5 rounded-full bg-white" />}
-                    </div>
-                  </button>
-                ))}
+                {DRESS_ITEMS.map(d => {
+                  const active = dressCode === d.label
+                  return (
+                    <button key={d.label} onClick={() => setDressCode(active ? "" : d.label)}
+                      aria-pressed={active}
+                      className={`flex min-h-12 w-full items-center gap-3 rounded-lg border p-3 text-sm transition-all ${active ? "border-rose-500/40 bg-rose-500/10" : "border-zinc-700 bg-zinc-900 hover:bg-zinc-800"}`}>
+                      <d.icon className={`h-5 w-5 ${active ? "text-rose-400" : "text-zinc-400"}`} />
+                      <span className={`flex-1 ${active ? "text-zinc-100" : "text-zinc-400"}`}>{d.label}</span>
+                      <div className={`flex h-4 w-4 items-center justify-center rounded-full border ${active ? "border-rose-500 bg-rose-500" : "border-zinc-600"}`}>
+                        {active && <div className="h-1.5 w-1.5 rounded-full bg-white" />}
+                      </div>
+                    </button>
+                  )
+                })}
               </div>
 
-              <Input value={dressCode} onChange={e => setDressCode(e.target.value)} placeholder="Atau tulis sendiri..." className="mb-5" />
+              <div>
+                <Label htmlFor="customDress">Atau tulis sendiri</Label>
+                <Input id="customDress" value={dressCode} onChange={e => setDressCode(e.target.value)} placeholder="Contoh: Batik, Kebaya..." className="mt-1 mb-5" />
+              </div>
 
               {error && <p className="mb-3 text-center text-sm text-rose-400">{error}</p>}
 

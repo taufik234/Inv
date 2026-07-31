@@ -3,9 +3,10 @@
 import { useSearchParams, Link } from "react-router-dom"
 import { useState } from "react"
 import { useQuery } from "convex/react"
-import { Heart, Check, Copy, Share2, ArrowLeft, Sparkles, Loader2 } from "lucide-react"
+import { Heart, Check, Copy, Share2, ArrowLeft, Loader2, Sparkles } from "lucide-react"
 import { Button } from "../components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../components/ui/card"
+import { TicketCard } from "../components/ticket-card"
 import { api } from "../../convex/_generated/api"
 import type { Id } from "../../convex/_generated/dataModel"
 
@@ -81,79 +82,22 @@ function SuccessContent({ id, name, invitation }: { id: string; name: string; in
 
       {/* Ticket preview */}
       {invitation && (
-        <div className="mb-6 overflow-hidden rounded-xl border border-zinc-800 bg-[#111113]">
-          <div className="h-0.5 bg-gradient-to-r from-transparent via-rose-500 to-transparent" />
-          <div className="p-5">
-            {/* Header */}
-            <div className="mb-4 flex items-start gap-3">
-              <div className="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-zinc-700 bg-zinc-900 shadow-[0_0_0_2px_#111113,0_0_0_3.5px_#27272a]">
-                {invitation.photoUrl ? (
-                  <img src={invitation.photoUrl} alt="" loading="lazy" className="h-full w-full object-cover" />
-                ) : (
-                  <Heart className="h-5 w-5 text-rose-500" />
-                )}
-              </div>
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500">Tiket Kencan</p>
-                <p className="text-lg font-bold tracking-tight text-zinc-50">Date Night</p>
-                <p className="text-sm text-zinc-400">
-                  dengan <span className="font-semibold text-rose-400">{invitation.inviteeName}</span>
-                </p>
-              </div>
-            </div>
-
-            <hr className="my-4 border-dashed border-zinc-700" />
-
-            {/* Details */}
-            <div className="space-y-3">
-              {invitation.dateSelected && (
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500">Tanggal</p>
-                  <p className="text-sm font-medium text-zinc-200">
-                    {new Date(invitation.dateSelected + "T12:00:00").toLocaleDateString("id-ID", {
-                      weekday: "long", year: "numeric", month: "long", day: "numeric"
-                    })}
-                  </p>
-                </div>
-              )}
-              {invitation.timeSelected && (
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500">Waktu</p>
-                  <p className="text-sm font-medium text-zinc-200">{invitation.timeSelected}</p>
-                </div>
-              )}
-              {invitation.activities && (
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500">Aktivitas</p>
-                  <div className="mt-1 flex flex-wrap gap-1">
-                    {invitation.activities.split(", ").map(a => (
-                      <span key={a} className="inline-block rounded border border-zinc-700 bg-zinc-800/50 px-2 py-0.5 text-xs text-zinc-300">{a}</span>
-                    ))}
-                  </div>
-                </div>
-              )}
-              {invitation.dressCode && (
-                <div>
-                  <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500">Dress Code</p>
-                  <p className="text-sm font-medium text-zinc-200">{invitation.dressCode}</p>
-                </div>
-              )}
-            </div>
-
-            <hr className="my-4 border-dashed border-zinc-700" />
-
-            {/* Footer */}
-            <div className="flex items-center justify-between text-xs">
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-widest text-zinc-500">No. Tiket</p>
-                <p className="font-mono font-semibold text-zinc-400">#{String(~~(Math.random() * 99999) + 1).padStart(5, "0")}</p>
-              </div>
-              <div className="flex items-center gap-1 text-rose-500">
-                <Check className="h-4 w-4" />
-                <span className="text-xs font-semibold">Siap dikirim</span>
-              </div>
-            </div>
-          </div>
+        <div className="mb-6">
+          <TicketCard
+            invitation={{
+              _id: id as Id<"invitations">,
+              senderName: invitation.senderName,
+              inviteeName: invitation.inviteeName,
+              dateSelected: invitation.dateSelected,
+              timeSelected: invitation.timeSelected,
+              locationName: invitation.locationName,
+              locationUrl: invitation.locationUrl,
+              activities: invitation.activities,
+              dressCode: invitation.dressCode,
+              message: invitation.message,
+              photoUrl: invitation.photoUrl,
+            }}
+          />
         </div>
       )}
 

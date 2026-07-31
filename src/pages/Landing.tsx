@@ -5,6 +5,8 @@ import { motion, useMotionValue, useSpring } from "framer-motion"
 import { Heart, Sparkles, Share2, MessageCircle, ArrowRight, Clock, Star } from "lucide-react"
 import { Button } from "../components/ui/button"
 import { Card, CardContent } from "../components/ui/card"
+import { TicketCard } from "../components/ticket-card"
+import type { Id } from "../../convex/_generated/dataModel"
 import { Link } from "react-router-dom"
 
 const features = [
@@ -242,22 +244,20 @@ export default function Landing() {
             </h2>
             <p className="mb-10 text-zinc-400">Begini tampilan undangan yang akan dikirim ke doi.</p>
 
-            <TiltCard>
-              <div className="overflow-hidden rounded-xl border border-zinc-800 bg-[#111113] p-6 text-center transition-shadow duration-300 hover:shadow-xl hover:shadow-rose-500/10">
-                <motion.div className="mx-auto mb-4 flex h-20 w-20 items-center justify-center rounded-2xl border-2 border-zinc-700 bg-zinc-900 shadow-[0_0_0_3px_#111113,0_0_0_5px_#27272a]"
-                  animate={{ scale: [1, 1.05, 1] }} transition={{ duration: 3, repeat: Infinity, ease: "easeInOut" }}
-                >
-                  <Heart className="h-8 w-8 text-rose-500" />
-                </motion.div>
-                <h3 className="mb-1 text-2xl text-zinc-50" style={{ fontFamily: "var(--font-great-vibes)" }}>Kamu diundang!</h3>
-                <p className="mb-4 text-sm italic text-zinc-400">&ldquo;Mau kencan?&#8221;</p>
-                <div className="flex justify-center gap-2">
-                  <motion.span className="rounded-full bg-rose-500/10 px-3 py-1 text-xs text-rose-400"
-                    whileHover={{ scale: 1.1 }}>✅ Pilih Jadwal</motion.span>
-                  <motion.span className="rounded-full bg-rose-500/10 px-3 py-1 text-xs text-rose-400"
-                    whileHover={{ scale: 1.1 }}>🎯 Pilih Aktivitas</motion.span>
-                </div>
-              </div>
+            <TiltCard className="text-left">
+              <TicketCard
+                invitation={{
+                  _id: "jinv2026preview00000000000001" as unknown as Id<"invitations">,
+                  inviteeName: "Raka",
+                  dateSelected: "2026-02-14",
+                  timeSelected: "Malam • 19:00",
+                  locationName: "Kafe Senja, Bandung",
+                  locationUrl: "https://maps.google.com/?q=Kafe+Senja+Bandung",
+                  activities: "Dinner Romantis, Nonton Bioskop",
+                  dressCode: "Elegant & Romantic",
+                  message: "Can't wait to spend this evening with you",
+                }}
+              />
             </TiltCard>
           </div>
         </section>

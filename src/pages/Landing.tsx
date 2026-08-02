@@ -1,12 +1,13 @@
 "use client"
 
-import { useState, useEffect, useRef, useCallback } from "react"
-import { motion, useMotionValue, useSpring } from "framer-motion"
+import { useState, useEffect, useRef } from "react"
+import { motion, useMotionValue, useSpring, useTransform } from "framer-motion"
 import { Heart, Sparkles, Share2, MessageCircle, ArrowRight } from "lucide-react"
 import { Button } from "../components/ui/button"
 import { Card, CardContent } from "../components/ui/card"
 import { TicketCard } from "../components/ticket-card"
 import { MagneticButton } from "../components/magnetic-button"
+import { SpotlightCard } from "../components/spotlight-card"
 import type { Id } from "../../convex/_generated/dataModel"
 import { Link } from "react-router-dom"
 
@@ -14,7 +15,7 @@ const features = [
   { icon: Heart, title: "100% Gratis", desc: "Buat undangan kencan tanpa biaya. Tidak perlu kartu kredit." },
   { icon: Sparkles, title: "Kustomisasi Aesthetic", desc: "Pilih foto, pesan, dan gaya yang mencerminkan kepribadianmu." },
   { icon: Share2, title: "Tautan Unik", desc: "Bagikan tautan pendek ke doi via WhatsApp, Instagram, atau DM." },
-  { icon: MessageCircle, title: "Respon Real-time", desc: "Lihat langsung jawaban mereka — diterima, ditolak, atau pilih jadwal." },
+  { icon: MessageCircle, title: "Respon Real-time", desc: "Lihat langsung jawaban mereka: diterima, ditolak, atau pilih jadwal." },
 ]
 
 /* ── scroll-reveal hook ── */
@@ -54,11 +55,11 @@ function FloatingHearts() {
         <motion.div
           key={h.id}
           className="absolute text-rose-500/15"
-          style={{ left: `${h.x}%`, bottom: "-20px", fontSize: `${h.size}px` }}
+          style={{ left: `${h.x}%`, bottom: "-20px", fontSize: `${h.size}px`, color: "#f43f5e" }}
           animate={{ y: [0, -window.innerHeight - 100], opacity: [0, 1, 1, 0] }}
           transition={{ duration: h.duration, repeat: Infinity, delay: h.delay, ease: "linear" }}
         >
-          ♥
+          <Heart style={{ width: h.size, height: h.size }} fill="currentColor" strokeWidth={0} />
         </motion.div>
       ))}
     </div>
@@ -66,73 +67,61 @@ function FloatingHearts() {
 }
 
 /* ── mouse-following blur orbs ── */
-function MouseOrbs() {
+function MouseOrbs({ sectionRef }: { sectionRef: React.RefObject<HTMLElement | null> }) {
   const mouseX = useMotionValue(0)
   const mouseY = useMotionValue(0)
   const springX = useSpring(mouseX, { stiffness: 50, damping: 20 })
   const springY = useSpring(mouseY, { stiffness: 50, damping: 20 })
 
-  const handleMouse = useCallback((e: MouseEvent) => {
-    const cx = window.innerWidth / 2
-    const cy = window.innerHeight / 2
-    mouseX.set((e.clientX - cx) * 0.04)
-    mouseY.set((e.clientY - cy) * 0.04)
-  }, [mouseX, mouseY])
+  // posisi kursor relatif ke hero + orbs follow guter
+  const absX = useMotionValue(0)
+  const absY = useMotionValue(0)
+  const spotlightBg = useTransform(
+    [absX, absY],
+    ([x, y]) => `radial-gradient(300px circle at ${x}px ${y}px, rgba(244,63,94,0.14), transparent 60%)`
+  )
 
   useEffect(() => {
-    window.addEventListener("mousemove", handleMouse)
-    return () => window.removeEventListener("mousemove", handleMouse)
-  }, [handleMouse])
+    const section = sectionRef.current
+    if (!section) return
+    const handleMouse = (e: MouseEvent) => {
+      const r = section.getBoundingClientRect()
+      absX.set(e.clientX - r.left)
+      absY.set(e.clientY - r.top)
+      const cx = window.innerWidth / 2
+      const cy = window.innerHeight / 2
+      mouseX.set((e.clientX - cx) * 0.04)
+      mouseY.set((e.clientY - cy) * 0.04)
+    }
+    section.addEventListener("mousemove", handleMouse)
+    return () => section.removeEventListener("mousemove", handleMouse)
+  }, [sectionRef, absX, absY, mouseX, mouseY])
 
   return (
-    <>
+    <div className="pointer-events-none absolute inset-0 z-0">
+      {/* spotlight glow ngikutin kursor */}
+      <motion.div className="absolute inset-0" style={{ background: spotlightBg }} />
       <motion.div
         style={{ x: springX, y: springY }}
-        className="pointer-events-none absolute -top-40 right-0 h-[500px] w-[500px] rounded-full bg-rose-500/10 blur-[120px]"
+        className="absolute -top-40 right-0 h-[500px] w-[500px] rounded-full bg-rose-500/10 blur-[120px]"
       />
       <motion.div
         style={{ x: springX, y: springY, transition: "0.15s" }}
-        className="pointer-events-none absolute -bottom-40 left-0 h-[400px] w-[400px] rounded-full bg-orange-500/5 blur-[100px]"
+        className="absolute -bottom-40 left-0 h-[400px] w-[400px] rounded-full bg-orange-500/5 blur-[100px]"
       />
-      {/* Third small orb that follows mouse faster */}
-      <motion.div
-        style={{ x: useSpring(mouseX, { stiffness: 120, damping: 15 }), y: useSpring(mouseY, { stiffness: 120, damping: 15 }) }}
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[200px] w-[200px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-rose-500/8 blur-[80px]"
-      />
-    </>
-  )
-}
-
-/* ── 3D tilt card ── */
-function TiltCard({ children, className }: { children: React.ReactNode; className?: string }) {
-  const ref = useRef<HTMLDivElement>(null)
-  const [rot, setRot] = useState({ x: 0, y: 0 })
-  const handleMove = (e: React.MouseEvent) => {
-    if (!ref.current) return
-    const r = ref.current.getBoundingClientRect()
-    const x = (e.clientX - r.left) / r.width - 0.5
-    const y = (e.clientY - r.top) / r.height - 0.5
-    setRot({ x: -y * 8, y: x * 8 })
-  }
-  const handleLeave = () => setRot({ x: 0, y: 0 })
-  return (
-    <motion.div ref={ref} onMouseMove={handleMove} onMouseLeave={handleLeave} style={{ perspective: 800 }}
-      animate={{ rotateX: rot.x, rotateY: rot.y }} transition={{ type: "spring", stiffness: 200, damping: 20 }}
-      className={className}
-    >
-      {children}
-    </motion.div>
+    </div>
   )
 }
 
 export default function Landing() {
+  const heroRef = useRef<HTMLElement>(null)
   return (
     <>
       <FloatingHearts />
 
       {/* Hero — asymmetric split */}
-      <section className="relative flex min-h-[100dvh] items-center overflow-hidden px-4 py-20">
-        <MouseOrbs />
+      <section ref={heroRef} className="relative flex min-h-[100dvh] items-center overflow-hidden px-4 py-20">
+        <MouseOrbs sectionRef={heroRef} />
 
         <div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-2">
           {/* Left — content */}
@@ -166,7 +155,7 @@ export default function Landing() {
               className="mb-8 max-w-xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-lg"
             >
               Buat undangan kencan digital yang aesthetic dan interaktif.
-              Kirim tautannya, dan mereka bisa merespon langsung — menentukan jadwal,
+              Kirim tautannya, dan mereka bisa merespon langsung: menentukan jadwal,
               aktivitas, dan dress code favorit mereka.
             </motion.p>
 
@@ -195,19 +184,19 @@ export default function Landing() {
             initial={{ opacity: 0, y: 40 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.7, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full max-w-md justify-self-center lg:max-w-none"
+            className="w-full max-w-md justify-self-center lg:max-w-md"
           >
             <div className="rotate-0 transition-transform duration-500 hover:rotate-0 lg:-rotate-2 lg:hover:rotate-0">
               <TicketCard
                 invitation={{
-                  _id: "jinv2026preview00000000000001" as unknown as Id<"invitations">,
+                  _id: "jinv2026preview000000000000000" as unknown as Id<"invitations">,
                   inviteeName: "Raka",
                   dateSelected: "2026-02-14",
                   timeSelected: "Malam • 19:00",
                   locationName: "Kafe Senja, Bandung",
                   locationUrl: "https://maps.google.com/?q=Kafe+Senja+Bandung",
-                  activities: "Dinner Romantis, Nonton Bioskop",
-                  dressCode: "Elegant & Romantic",
+                  activities: "Dinner Romantis",
+                  dressCode: "Elegant",
                   message: "Can't wait to spend this evening with you",
                 }}
               />
@@ -216,58 +205,84 @@ export default function Landing() {
         </div>
       </section>
 
-      {/* Features */}
-      <FadeUp>
-        <section id="features" className="border-t border-zinc-200 dark:border-zinc-800 px-4 py-24">
-          <div className="mx-auto max-w-6xl">
-            <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.4 }} className="mb-16 text-center">
-              <h2 className="mb-4 text-3xl font-bold text-zinc-900 dark:text-zinc-50 sm:text-4xl">
-                Kenapa Pilih{" "}
-                <span className="text-rose-500 dark:text-rose-400" style={{ fontFamily: "var(--font-great-vibes)", fontWeight: 400 }}>Date Invitation</span>?
-              </h2>
-              <p className="mx-auto max-w-lg text-zinc-600 dark:text-zinc-400">Cara modern dan romantis untuk mengajak kencan — tanpa awkwardness.</p>
-            </motion.div>
+      {/* Features — bento 2.0 + staggered + spotlight */}
+      <section id="features" className="border-t border-zinc-200 dark:border-zinc-800 px-4 py-24">
+        <div className="mx-auto max-w-xl">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.4 }}
+            className="mb-16 text-left"
+          >
+            <h2 className="mb-4 text-3xl font-bold tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-4xl">
+              Kenapa Pilih{" "}
+              <span className="text-rose-500 dark:text-rose-400" style={{ fontFamily: "var(--font-great-vibes)", fontWeight: 400 }}>Date Invitation</span>?
+            </h2>
+            <p className="max-w-md leading-relaxed text-zinc-600 dark:text-zinc-400">
+              Cara modern dan romantis untuk mengajak kencan, tanpa canggung.
+            </p>
+          </motion.div>
+        </div>
 
-            <div className="grid gap-6 lg:grid-cols-3">
-              {features.map((f, i) => (
+        <div className="mx-auto max-w-6xl">
+          {/* Parent stagger — anak-anak idem tree */}
+          <motion.div
+            className="grid gap-6 sm:grid-cols-12"
+            initial="hidden"
+            whileInView="show"
+            viewport={{ once: true }}
+            variants={{ hidden: {}, show: { transition: { staggerChildren: 0.1 } } }}
+          >
+            {features.map((f, i) => {
+              // Bento: lebar kolom bervariasi
+              const span =
+                i === 0 ? "sm:col-span-12 lg:col-span-7" :
+                i === 1 ? "sm:col-span-6 lg:col-span-5" :
+                i === 2 ? "sm:col-span-6 lg:col-span-4" :
+                "sm:col-span-12 lg:col-span-8"
+              return (
                 <motion.div
                   key={i}
-                  initial={{ opacity: 0, y: 28 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ duration: 0.4, delay: i * 0.1 }}
-                  className={i === 0 ? "lg:row-span-1" : ""}
+                  variants={{ hidden: { opacity: 0, y: 28 }, show: { opacity: 1, y: 0, transition: { duration: 0.5, ease: [0.16, 1, 0.3, 1] } } }}
+                  className={span}
                 >
-                  <TiltCard>
-                    <Card
-                      className={`group h-full border-zinc-200 bg-white dark:border-zinc-800 dark:bg-[#111113] transition-all duration-300 hover:border-rose-500/30 ${
-                        i === 0 ? "lg:col-span-1 lg:p-2" : ""
-                      }`}
-                    >
-                      <CardContent
-                        className={`flex flex-col ${
-                          i % 2 === 0 ? "items-start justify-center p-8 text-left" : "items-center p-8 text-center"
-                        }`}
-                      >
+                  <SpotlightCard>
+                    <Card className="h-full border-zinc-200 bg-white dark:border-zinc-800 dark:bg-[#111113]">
+                      <CardContent className="flex h-full flex-col p-8">
                         <motion.div
-                          className={`mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-rose-500/10 transition-colors ${
-                            i % 2 === 0 ? "" : "mx-auto"
-                          }`}
+                          className="mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-rose-500/10"
                           whileHover={{ scale: 1.15, backgroundColor: "rgba(244,63,94,0.2)" }}
                         >
                           <f.icon className="h-6 w-6 text-rose-500 dark:text-rose-400" />
                         </motion.div>
-                        <h3 className={`mb-2 text-lg font-semibold text-zinc-900 dark:text-zinc-50 ${i % 2 === 0 ? "" : "text-center"}`}>{f.title}</h3>
-                        <p className={`text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 ${i % 2 === 0 ? "" : "text-center"}`}>{f.desc}</p>
+                        <h3 className="mb-2 text-xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-50">{f.title}</h3>
+                        <p className="max-w-xs leading-relaxed text-zinc-600 dark:text-zinc-400">{f.desc}</p>
                       </CardContent>
                     </Card>
-                  </TiltCard>
+                  </SpotlightCard>
                 </motion.div>
-              ))}
+              )
+            })}
+          </motion.div>
+        </div>
+      </section>
+
+      {/* Kinetic marquee */}
+      <div className="overflow-hidden border-y border-zinc-200 py-6 dark:border-zinc-800">
+        <div className="flex w-max animate-marquee space-x-8">
+          {Array.from({ length: 3 }).map((_, k) => (
+            <div key={k} className="flex shrink-0 items-center gap-8">
+              <span className="title-font text-2xl text-rose-500 dark:text-rose-400" style={{ fontFamily: "var(--font-great-vibes)" }}>Mau Kencan</span>
+              <Heart className="h-4 w-4 fill-rose-500 text-rose-500" />
+              <span className="title-font text-2xl text-zinc-700 dark:text-zinc-300" style={{ fontFamily: "var(--font-great-vibes)" }}>Buat Undangan</span>
+              <Heart className="h-4 w-4 fill-rose-500 text-rose-500" />
+              <span className="text-sm uppercase tracking-[0.3em] text-zinc-400">Momen Spesial</span>
+              <ArrowRight className="h-4 w-4 text-zinc-400" />
             </div>
-          </div>
-        </section>
-      </FadeUp>
+          ))}
+        </div>
+      </div>
 
       {/* CTA */}
       <FadeUp>

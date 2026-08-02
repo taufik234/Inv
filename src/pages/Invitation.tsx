@@ -8,6 +8,7 @@ import { Helmet } from "react-helmet-async"
 import { Heart, Loader2 } from "lucide-react"
 import { Button } from "../components/ui/button"
 import { TicketCard } from "../components/ticket-card"
+import { InteractiveBouquet } from "../components/interactive-bouquet"
 import { api } from "../../convex/_generated/api"
 import type { Id } from "../../convex/_generated/dataModel"
 
@@ -41,6 +42,7 @@ function Wizard({ id }: { id: Id<"invitations"> }) {
   const acceptInvitation = useMutation(api.responses.accept)
 
   const [step, setStep] = useState<"loading" | "proposal" | "ticket">("loading")
+  const [view, setView] = useState<"ticket" | "bouquet">("ticket")
   const [msg, setMsg] = useState("")
   const [submitting, setSubmitting] = useState(false)
 
@@ -268,9 +270,17 @@ function Wizard({ id }: { id: Id<"invitations"> }) {
             </motion.div>
           )}
 
-          {/* ═══ TICKET ═══ */}
-          {step === "ticket" && (
+          {/* ═══ TICKET / BOUQUET ═══ */}
+          {step === "ticket" && view === "ticket" && (
             <motion.div key="ticket" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} className="w-full">
+              <div className="mb-6 flex justify-center">
+                <button
+                  onClick={() => setView("bouquet")}
+                  className="rounded-full border border-zinc-300 bg-white/80 px-5 py-2 text-sm font-medium text-zinc-700 shadow-sm backdrop-blur transition hover:bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900/80 dark:text-zinc-200 dark:hover:bg-zinc-800"
+                >
+                  ✿ Lihat buket bunga
+                </button>
+              </div>
               <TicketCard
                 invitation={{
                   _id: id,
@@ -289,6 +299,18 @@ function Wizard({ id }: { id: Id<"invitations"> }) {
               <p className="mt-4 text-center font-mono text-[11px] text-zinc-400">
                 screenshot to save pass
               </p>
+            </motion.div>
+          )}
+
+          {step === "ticket" && view === "bouquet" && (
+            <motion.div key="bouquet" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: 0.3 }} className="fixed inset-0 z-30 flex flex-col overflow-hidden">
+              <InteractiveBouquet inviteeName={invitation.inviteeName} />
+              <button
+                onClick={() => setView("ticket")}
+                className="pointer-events-auto absolute bottom-5 left-1/2 -translate-x-1/2 z-40 rounded-full border border-white/20 bg-black/40 px-5 py-2.5 text-sm font-medium text-white shadow-lg backdrop-blur transition hover:bg-black/60"
+              >
+                🎟️ Kembali ke tiket
+              </button>
             </motion.div>
           )}
         </AnimatePresence>

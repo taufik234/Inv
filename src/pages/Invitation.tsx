@@ -20,11 +20,11 @@ export default function Invitation() {
 
   if (!id || !isValidConvexId(id)) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-zinc-950 px-4">
+      <div className="flex min-h-[100dvh] items-center justify-center bg-zinc-50 dark:bg-zinc-950 px-4">
         <div className="flex max-w-sm flex-col items-center text-center">
           <Heart className="mb-4 h-12 w-12 text-zinc-600" />
-          <h1 className="mb-2 text-xl font-semibold text-zinc-100">Undangan tidak ditemukan</h1>
-          <p className="text-sm text-zinc-400">
+          <h1 className="mb-2 text-xl font-semibold text-zinc-900 dark:text-zinc-100">Undangan tidak ditemukan</h1>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">
             Link undangan tidak valid. Mungkin sudah dihapus atau belum dibuat dengan benar.
             <br />Coba minta pengirim untuk membuat ulang undangannya.
           </p>
@@ -140,11 +140,11 @@ function Wizard({ id }: { id: Id<"invitations"> }) {
 
   if (invitation === null) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-zinc-950">
+      <div className="flex min-h-[100dvh] items-center justify-center bg-zinc-50 dark:bg-zinc-950">
         <div className="flex max-w-sm flex-col items-center text-center">
           <Heart className="mb-4 h-12 w-12 text-zinc-600" />
-          <h1 className="mb-2 text-xl font-semibold text-zinc-100">Undangan tidak ditemukan</h1>
-          <p className="text-sm text-zinc-400">
+          <h1 className="mb-2 text-xl font-semibold text-zinc-900 dark:text-zinc-100">Undangan tidak ditemukan</h1>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">
             Link undangan tidak valid atau sudah dihapus.
             <br />Coba minta pengirim untuk membuat ulang.
           </p>
@@ -155,13 +155,13 @@ function Wizard({ id }: { id: Id<"invitations"> }) {
 
   if (invitation === undefined) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-zinc-950">
+      <div className="flex min-h-[100dvh] items-center justify-center bg-zinc-50 dark:bg-zinc-950">
         <div className="flex flex-col items-center gap-4">
-          <div className="flex h-24 w-24 items-center justify-center rounded-2xl border-2 border-zinc-700 bg-zinc-900">
+          <div className="flex h-24 w-24 items-center justify-center rounded-2xl border-2 border-zinc-300 bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900">
             <Heart className="h-10 w-10 animate-pulse text-zinc-600" />
           </div>
-          <div className="h-5 w-40 animate-pulse rounded-md bg-zinc-800" />
-          <div className="h-4 w-56 animate-pulse rounded-md bg-zinc-800" />
+          <div className="h-5 w-40 animate-pulse rounded-md bg-zinc-300 dark:bg-zinc-800" />
+          <div className="h-4 w-56 animate-pulse rounded-md bg-zinc-300 dark:bg-zinc-800" />
         </div>
       </div>
     )
@@ -192,7 +192,7 @@ function Wizard({ id }: { id: Id<"invitations"> }) {
         <div className="h-[500px] w-[500px] rounded-full bg-rose-500/5 blur-[120px]" />
       </div>
 
-      <div className="relative z-10 mx-auto flex min-h-screen max-w-md flex-col items-center justify-center px-4 py-20">
+      <div className="relative z-10 mx-auto flex min-h-[100dvh] max-w-md flex-col items-center justify-center px-4 py-20">
         <AnimatePresence mode="wait">
           {step === "loading" && (
             <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
@@ -203,7 +203,7 @@ function Wizard({ id }: { id: Id<"invitations"> }) {
           {/* ═══ PROPOSAL ═══ */}
           {step === "proposal" && (
             <motion.div key="proposal" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.3 }} className="flex w-full flex-col items-center">
-              <div className="mb-6 flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border-2 border-zinc-700 bg-zinc-900 shadow-[0_0_0_3px_#09090b,0_0_0_5px_#27272a]">
+              <div className="mb-6 flex h-24 w-24 items-center justify-center overflow-hidden rounded-2xl border-2 border-zinc-300 bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900 shadow-[0_0_0_3px_#fff,0_0_0_5px_#e4e4e7] dark:shadow-[0_0_0_3px_#09090b,0_0_0_5px_#27272a]">
                 {invitation.photoUrl ? (
                   <img src={invitation.photoUrl} alt={`Foto ${invitation.inviteeName}`} className="h-full w-full object-cover" />
                 ) : (
@@ -211,14 +211,14 @@ function Wizard({ id }: { id: Id<"invitations"> }) {
                 )}
               </div>
 
-              <h1 className="mb-1 text-4xl text-zinc-50" style={{ fontFamily: "var(--font-great-vibes)" }}>
+              <h1 className="mb-1 text-4xl text-zinc-900 dark:text-zinc-50" style={{ fontFamily: "var(--font-great-vibes)" }}>
                 Kamu diundang!
               </h1>
-              <p className="mb-2 text-center text-zinc-400" style={{ fontFamily: "var(--font-cormorant)", fontSize: "1.1rem" }}>
+              <p className="mb-2 text-center text-zinc-600 dark:text-zinc-400" style={{ fontFamily: "var(--font-cormorant)", fontSize: "1.1rem" }}>
                 {invitation.senderName ? `${invitation.senderName} mengajakmu` : "Seseorang mengajakmu"} kencan
               </p>
               {invitation.message && (
-                <p className="mb-6 text-center text-sm italic text-zinc-300">&ldquo;{invitation.message}&rdquo;</p>
+                <p className="mb-6 text-center text-sm italic text-zinc-600 dark:text-zinc-300">&ldquo;{invitation.message}&rdquo;</p>
               )}
 
               {/* Pesan balasan */}
@@ -230,7 +230,7 @@ function Wizard({ id }: { id: Id<"invitations"> }) {
                   placeholder="Tulis jawabanmu di sini... (opsional)"
                   value={msg}
                   onChange={e => setMsg(e.target.value)}
-                  className="w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-50 placeholder:text-zinc-500"
+                  className="w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50 dark:placeholder:text-zinc-500"
                 />
               </div>
 
@@ -257,7 +257,7 @@ function Wizard({ id }: { id: Id<"invitations"> }) {
                     className={`min-h-11 rounded-md px-4 text-sm font-medium transition-all duration-150 ${
                       trapped
                         ? "fixed z-[9999] border border-rose-500/30 bg-rose-500/10 text-rose-400"
-                        : "w-full border border-zinc-700 bg-transparent text-zinc-500 hover:bg-zinc-800 hover:text-zinc-400"
+                        : "w-full border border-zinc-300 bg-transparent text-zinc-600 hover:bg-zinc-100 hover:text-zinc-900 dark:border-zinc-700 dark:text-zinc-500 dark:hover:bg-zinc-800 dark:hover:text-zinc-400"
                     }`}
                     style={trapped ? { left: trapPos.x, top: trapPos.y } : undefined}
                   >

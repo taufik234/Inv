@@ -1,0 +1,368 @@
+{
+  "communities": {
+    "0": [
+      "auth_core",
+      "better_auth",
+      "class_variance_authority",
+      "clsx",
+      "convex",
+      "convex_dev_auth",
+      "convex_dev_better_auth",
+      "framer_motion",
+      "html2canvas_pro",
+      "lucide_react",
+      "package_dependencies",
+      "package_dependencies_auth_core",
+      "package_dependencies_better_auth",
+      "package_dependencies_class_variance_authority",
+      "package_dependencies_clsx",
+      "package_dependencies_convex",
+      "package_dependencies_convex_dev_auth",
+      "package_dependencies_convex_dev_better_auth",
+      "package_dependencies_framer_motion",
+      "package_dependencies_html2canvas_pro",
+      "package_dependencies_lucide_react",
+      "package_dependencies_radix_ui_react_slot",
+      "package_dependencies_react",
+      "package_dependencies_react_dom",
+      "package_dependencies_react_helmet_async",
+      "package_dependencies_react_router_dom",
+      "package_dependencies_tailwind_merge",
+      "package_dependencies_tailwindcss",
+      "package_dependencies_tailwindcss_vite",
+      "package_dependencies_vite",
+      "package_dependencies_vitejs_plugin_react",
+      "radix_ui_react_slot",
+      "react",
+      "react_dom",
+      "react_helmet_async",
+      "react_router_dom",
+      "tailwind_merge",
+      "tailwindcss",
+      "tailwindcss_vite",
+      "vite",
+      "vitejs_plugin_react"
+    ],
+    "1": [
+      "src_app",
+      "src_app_app",
+      "src_components_layout_footer",
+      "src_components_layout_footer_footer",
+      "src_components_layout_navbar",
+      "src_components_layout_navbar_navbar",
+      "src_components_ui_button",
+      "src_components_ui_button_button",
+      "src_components_ui_button_buttonprops",
+      "src_components_ui_button_buttonvariants",
+      "src_components_ui_card",
+      "src_components_ui_card_card",
+      "src_components_ui_card_cardcontent",
+      "src_components_ui_card_carddescription",
+      "src_components_ui_card_cardfooter",
+      "src_components_ui_card_cardheader",
+      "src_components_ui_card_cardtitle",
+      "src_components_ui_input",
+      "src_components_ui_input_input",
+      "src_components_ui_label",
+      "src_components_ui_label_label",
+      "src_lib_auth_client",
+      "src_lib_auth_client_authclient",
+      "src_lib_utils",
+      "src_lib_utils_cn",
+      "src_main",
+      "src_main_convex",
+      "src_pages_dashboard",
+      "src_pages_dashboard_dashboard",
+      "src_pages_dashboard_localinvitations",
+      "src_pages_dashboard_status_map",
+      "src_pages_guestsuccess",
+      "src_pages_guestsuccess_guestsuccess",
+      "src_pages_guestsuccess_isconvexid",
+      "src_pages_guestsuccess_simplesuccess",
+      "src_pages_guestsuccess_successcontent",
+      "src_pages_guestsuccess_ticketpreview",
+      "src_pages_login",
+      "src_pages_login_login",
+      "src_pages_signup",
+      "src_pages_signup_signup"
+    ],
+    "2": [
+      "convex_auth",
+      "convex_auth_authcomponent",
+      "convex_auth_config",
+      "convex_auth_createauth",
+      "convex_generated_api",
+      "convex_generated_api_api",
+      "convex_generated_api_components",
+      "convex_generated_api_d",
+      "convex_generated_server",
+      "convex_generated_server_httpaction",
+      "convex_generated_server_mutation",
+      "convex_generated_server_query",
+      "convex_http",
+      "convex_http_http",
+      "convex_invitations",
+      "convex_invitations_create",
+      "convex_invitations_get",
+      "convex_invitations_listbyuser",
+      "convex_invitations_remove",
+      "convex_invitations_updatestatus",
+      "convex_og",
+      "convex_og_invitationog",
+      "convex_responses",
+      "convex_responses_accept",
+      "convex_users",
+      "convex_users_getcurrentuser"
+    ],
+    "3": [
+      "ref_convex_generated",
+      "ref_dom_iterable",
+      "ref_esnext",
+      "ref_node_modules",
+      "ref_src",
+      "ref_vite_client",
+      "tsconfig",
+      "tsconfig_compileroptions",
+      "tsconfig_compileroptions_allowjs",
+      "tsconfig_compileroptions_esmoduleinterop",
+      "tsconfig_compileroptions_isolatedmodules",
+      "tsconfig_compileroptions_jsx",
+      "tsconfig_compileroptions_lib",
+      "tsconfig_compileroptions_module",
+      "tsconfig_compileroptions_moduleresolution",
+      "tsconfig_compileroptions_noemit",
+      "tsconfig_compileroptions_paths",
+      "tsconfig_compileroptions_resolvejsonmodule",
+      "tsconfig_compileroptions_skiplibcheck",
+      "tsconfig_compileroptions_strict",
+      "tsconfig_compileroptions_target",
+      "tsconfig_compileroptions_types",
+      "tsconfig_exclude",
+      "tsconfig_include",
+      "tsconfig_json_ref_dom",
+      "tsconfig_json_ref_node"
+    ],
+    "4": [
+      "convex_tsconfig",
+      "convex_tsconfig_compileroptions",
+      "convex_tsconfig_compileroptions_allowjs",
+      "convex_tsconfig_compileroptions_allowsyntheticdefaultimports",
+      "convex_tsconfig_compileroptions_forceconsistentcasinginfilenames",
+      "convex_tsconfig_compileroptions_isolatedmodules",
+      "convex_tsconfig_compileroptions_jsx",
+      "convex_tsconfig_compileroptions_lib",
+      "convex_tsconfig_compileroptions_module",
+      "convex_tsconfig_compileroptions_moduleresolution",
+      "convex_tsconfig_compileroptions_noemit",
+      "convex_tsconfig_compileroptions_skiplibcheck",
+      "convex_tsconfig_compileroptions_strict",
+      "convex_tsconfig_compileroptions_target",
+      "convex_tsconfig_compileroptions_types",
+      "convex_tsconfig_exclude",
+      "convex_tsconfig_include",
+      "convex_tsconfig_json_ref_dom",
+      "convex_tsconfig_json_ref_node",
+      "ref",
+      "ref_es2023",
+      "ref_generated"
+    ],
+    "5": [
+      "src_components_ticket_card",
+      "src_components_ticket_card_ticketcard",
+      "src_components_ticket_card_ticketdata",
+      "src_lib_date_title",
+      "src_lib_date_title_getdatenighttitle",
+      "src_lib_date_title_ismaplink",
+      "src_lib_date_title_maplink",
+      "src_pages_invitation",
+      "src_pages_invitation_invitation",
+      "src_pages_invitation_isvalidconvexid",
+      "src_pages_invitation_wizard",
+      "src_pages_landing",
+      "src_pages_landing_countdowntimer",
+      "src_pages_landing_fadeup",
+      "src_pages_landing_features",
+      "src_pages_landing_floatinghearts",
+      "src_pages_landing_landing",
+      "src_pages_landing_mouseorbs",
+      "src_pages_landing_tiltcard",
+      "src_pages_landing_useinview"
+    ],
+    "6": [
+      "package",
+      "package_devdependencies",
+      "package_devdependencies_types_node",
+      "package_devdependencies_types_react",
+      "package_devdependencies_types_react_dom",
+      "package_devdependencies_typescript",
+      "package_name",
+      "package_private",
+      "package_scripts",
+      "package_scripts_build",
+      "package_scripts_dev",
+      "package_scripts_lint",
+      "package_scripts_preview",
+      "package_version",
+      "types_node",
+      "types_react",
+      "types_react_dom",
+      "typescript"
+    ],
+    "7": [
+      "src_components_ui_textarea",
+      "src_components_ui_textarea_textarea",
+      "src_pages_guestcreate",
+      "src_pages_guestcreate_activities",
+      "src_pages_guestcreate_dress_items",
+      "src_pages_guestcreate_guestcreate",
+      "src_pages_guestcreate_slide",
+      "src_pages_guestcreate_step",
+      "src_pages_guestcreate_steps",
+      "src_pages_guestcreate_times",
+      "src_pages_guestcreate_today"
+    ],
+    "8": [
+      "convex_generated_datamodel_d",
+      "convex_generated_datamodel_d_datamodel",
+      "convex_generated_datamodel_d_doc",
+      "convex_generated_datamodel_d_id",
+      "convex_generated_datamodel_d_tablenames",
+      "convex_schema"
+    ],
+    "9": [
+      "convex_generated_server_d",
+      "convex_generated_server_d_actionctx",
+      "convex_generated_server_d_databasereader",
+      "convex_generated_server_d_databasewriter",
+      "convex_generated_server_d_mutationctx",
+      "convex_generated_server_d_queryctx"
+    ],
+    "10": [
+      "vercel",
+      "vercel_headers",
+      "vercel_rewrites"
+    ],
+    "11": [
+      "convex_convex_config",
+      "convex_convex_config_app"
+    ],
+    "12": [
+      "convex_generated_api_internal"
+    ],
+    "13": [
+      "convex_generated_server_action"
+    ],
+    "14": [
+      "convex_generated_server_internalaction"
+    ],
+    "15": [
+      "convex_generated_server_internalmutation"
+    ],
+    "16": [
+      "convex_generated_server_internalquery"
+    ],
+    "17": [
+      "vite_config"
+    ]
+  },
+  "cohesion": {
+    "0": 0.04878048780487805,
+    "1": 0.12439024390243902,
+    "2": 0.12,
+    "3": 0.07692307692307693,
+    "4": 0.09090909090909091,
+    "5": 0.13157894736842105,
+    "6": 0.1111111111111111,
+    "7": 0.23636363636363636,
+    "8": 0.3333333333333333,
+    "9": 0.3333333333333333,
+    "10": 0.6666666666666666,
+    "11": 1.0,
+    "12": 1.0,
+    "13": 1.0,
+    "14": 1.0,
+    "15": 1.0,
+    "16": 1.0,
+    "17": 1.0
+  },
+  "gods": [
+    {
+      "id": "tsconfig_compileroptions",
+      "label": "compilerOptions",
+      "degree": 15
+    },
+    {
+      "id": "convex_tsconfig_compileroptions",
+      "label": "compilerOptions",
+      "degree": 14
+    },
+    {
+      "id": "src_components_ui_button_button",
+      "label": "Button",
+      "degree": 9
+    },
+    {
+      "id": "src_lib_utils_cn",
+      "label": "cn()",
+      "degree": 8
+    },
+    {
+      "id": "src_components_ui_card_card",
+      "label": "Card",
+      "degree": 6
+    },
+    {
+      "id": "src_components_ui_card_cardcontent",
+      "label": "CardContent",
+      "degree": 6
+    },
+    {
+      "id": "src_lib_auth_client_authclient",
+      "label": "authClient",
+      "degree": 6
+    },
+    {
+      "id": "package_scripts",
+      "label": "scripts",
+      "degree": 5
+    },
+    {
+      "id": "src_components_ticket_card_ticketcard",
+      "label": "TicketCard()",
+      "degree": 5
+    },
+    {
+      "id": "src_components_ui_card_cardheader",
+      "label": "CardHeader",
+      "degree": 5
+    }
+  ],
+  "surprises": [
+    {
+      "source": "Navbar()",
+      "target": "cn()",
+      "source_files": [
+        "src/components/layout/navbar.tsx",
+        "src/lib/utils.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "cross-file semantic connection"
+    },
+    {
+      "source": "TicketCard()",
+      "target": "getDateNightTitle()",
+      "source_files": [
+        "src/components/ticket-card.tsx",
+        "src/lib/date-title.ts"
+      ],
+      "confidence": "EXTRACTED",
+      "relation": "calls",
+      "why": "cross-file semantic connection"
+    }
+  ],
+  "tokens": {
+    "input": 0,
+    "output": 0
+  }
+}

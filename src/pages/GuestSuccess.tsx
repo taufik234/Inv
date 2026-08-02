@@ -71,12 +71,12 @@ function SuccessContent({ id, name, invitation }: { id: string; name: string; in
         <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/10">
           <Check className="h-7 w-7 text-emerald-400" />
         </div>
-        <h1 className="text-2xl font-bold text-zinc-50">
+        <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50">
           Undangan{" "}
           <span className="text-rose-400" style={{ fontFamily: "var(--font-great-vibes)", fontWeight: 400 }}>Siap!</span>
         </h1>
-        <p className="text-sm text-zinc-400">
-          Tinggal bagikan tautan ini ke <span className="font-semibold text-zinc-100">{name || "doi"}</span>
+        <p className="text-sm text-zinc-600 dark:text-zinc-400">
+          Tinggal bagikan tautan ini ke <span className="font-semibold text-zinc-900 dark:text-zinc-100">{name || "doi"}</span>
         </p>
       </div>
 
@@ -102,11 +102,11 @@ function SuccessContent({ id, name, invitation }: { id: string; name: string; in
       )}
 
       {/* Share box */}
-      <Card className="border-zinc-800 bg-[#111113]">
+      <Card className="border-zinc-200 dark:border-zinc-800 dark:bg-[#111113]">
         <CardContent className="space-y-4 p-5">
-          <div className="flex items-center gap-2 rounded-lg border border-zinc-700 bg-zinc-900 p-3">
+          <div className="flex items-center gap-2 rounded-lg border border-zinc-300 bg-zinc-100 p-3 dark:border-zinc-700 dark:bg-zinc-900">
             <code className="flex-1 truncate text-sm text-zinc-300">{link}</code>
-            <Button variant="ghost" size="icon" onClick={copyLink} className="shrink-0 text-zinc-400 hover:text-zinc-100">
+            <Button variant="ghost" size="icon" onClick={copyLink} className="shrink-0 text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100">
               {copied ? <Check className="h-4 w-4 text-emerald-400" /> : <Copy className="h-4 w-4" />}
             </Button>
           </div>
@@ -116,14 +116,14 @@ function SuccessContent({ id, name, invitation }: { id: string; name: string; in
             Bagikan ke {name || "doi"}
           </Button>
 
-          <div className="rounded-lg border border-zinc-800 bg-zinc-900/50 p-4 text-center">
+          <div className="rounded-lg border border-zinc-200 bg-zinc-50 p-4 text-center dark:border-zinc-800 dark:bg-zinc-900/50">
             <Sparkles className="mx-auto mb-2 h-5 w-5 text-rose-400" />
-            <p className="text-xs text-zinc-500">
+            <p className="text-xs text-zinc-600 dark:text-zinc-500">
               Penerima buka link → liat proposal → klik "Mau banget!" → langsung dapet tiket ini.
             </p>
           </div>
 
-          <Button variant="ghost" className="w-full text-zinc-400" asChild>
+          <Button variant="ghost" className="w-full text-zinc-600 dark:text-zinc-400" asChild>
             <Link to="/guest">
               <ArrowLeft className="mr-1 h-4 w-4" />
               Buat Undangan Lain

@@ -44,21 +44,21 @@ export default function Login() {
         <div className="h-[600px] w-[600px] rounded-full bg-rose-500/5 blur-[120px]" />
       </div>
 
-      <Card className="relative z-10 w-full max-w-md border-zinc-800 bg-[#111113]">
+      <Card className="relative z-10 w-full max-w-md border-zinc-200 dark:border-zinc-800 dark:bg-[#111113]">
         <CardHeader className="text-center">
           <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-rose-500/10">
             <Heart className="h-6 w-6 fill-rose-500 text-rose-500" />
           </div>
-          <CardTitle className="text-2xl text-zinc-50">
+          <CardTitle className="text-2xl text-zinc-900 dark:text-zinc-50">
             Masuk ke{" "}
             <span
-              className="text-rose-400"
+              className="text-rose-500 dark:text-rose-400"
               style={{ fontFamily: "var(--font-great-vibes)", fontWeight: 400 }}
             >
               Dashboard
             </span>
           </CardTitle>
-          <CardDescription className="text-zinc-400">
+          <CardDescription className="text-zinc-500 dark:text-zinc-400">
             Masuk dengan email dan password
           </CardDescription>
         </CardHeader>
@@ -98,7 +98,7 @@ export default function Login() {
                 <button
                   type="button"
                   onClick={() => setShowPw(!showPw)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-300"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300"
                   tabIndex={-1}
                 >
                   {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

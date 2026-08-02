@@ -82,11 +82,11 @@ export default function Dashboard() {
   if (!isAuthenticated) {
     return (
       <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-12">
-        <Card className="w-full max-w-md border-zinc-800 bg-[#111113]">
+        <Card className="w-full max-w-md border-zinc-200 dark:border-zinc-800 dark:bg-[#111113]">
           <CardContent className="flex flex-col items-center p-8 text-center">
             <Inbox className="mb-4 h-12 w-12 text-zinc-600" />
-            <h1 className="mb-2 text-xl font-semibold text-zinc-100">Belum masuk</h1>
-            <p className="mb-6 text-sm text-zinc-400">
+            <h1 className="mb-2 text-xl font-semibold text-zinc-900 dark:text-zinc-100">Belum masuk</h1>
+            <p className="mb-6 text-sm text-zinc-600 dark:text-zinc-400">
               Masuk atau daftar untuk melihat undangan kamu.
             </p>
             <div className="flex gap-3">
@@ -116,7 +116,7 @@ export default function Dashboard() {
       {/* Header */}
       <div className="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-zinc-50 sm:text-3xl">
+          <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50 sm:text-3xl">
             Dashboard{" "}
             <span
               className="text-rose-400"
@@ -125,7 +125,7 @@ export default function Dashboard() {
               Undangan
             </span>
           </h1>
-          <p className="mt-1 text-sm text-zinc-400">
+          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-400">
             {currentUser.email ?? "Selamat datang"} — kelola semua undangan kamu
           </p>
         </div>
@@ -144,15 +144,15 @@ export default function Dashboard() {
 
       {/* Empty state */}
       {invitations.length === 0 ? (
-        <Card className="border-zinc-800 bg-[#111113]">
+        <Card className="border-zinc-200 dark:border-zinc-800 dark:bg-[#111113]">
           <CardContent className="flex flex-col items-center py-16 text-center">
-            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-zinc-800/50">
+            <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-zinc-200/60 dark:bg-zinc-800/50">
               <Heart className="h-8 w-8 text-zinc-600" />
             </div>
-            <h2 className="mb-2 text-lg font-semibold text-zinc-100">
+            <h2 className="mb-2 text-lg font-semibold text-zinc-900 dark:text-zinc-100">
               Belum ada undangan
             </h2>
-            <p className="mb-6 max-w-sm text-sm text-zinc-400">
+            <p className="mb-6 max-w-sm text-sm text-zinc-600 dark:text-zinc-400">
               Buat undangan pertamamu dan bagikan ke doi!
             </p>
             <Button asChild>
@@ -165,11 +165,11 @@ export default function Dashboard() {
         </Card>
       ) : (
         /* Table */
-        <div className="overflow-hidden rounded-xl border border-zinc-800 bg-[#111113]">
+        <div className="overflow-hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-800 dark:bg-[#111113]">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-zinc-800 text-left text-xs uppercase tracking-wider text-zinc-500">
+                <tr className="border-b border-zinc-200 text-left text-xs uppercase tracking-wider text-zinc-500 dark:border-zinc-800 dark:text-zinc-500">
                   <th className="px-4 py-3 font-medium">Nama Doi</th>
                   <th className="px-4 py-3 font-medium">Status</th>
                   <th className="px-4 py-3 font-medium">Dibuat</th>
@@ -183,7 +183,7 @@ export default function Dashboard() {
                   return (
                     <tr
                       key={inv._id}
-                      className="border-b border-zinc-800/50 transition-colors last:border-0 hover:bg-zinc-900/50"
+                      className="border-b border-zinc-200/60 transition-colors last:border-0 hover:bg-zinc-50 dark:border-zinc-800/50 dark:hover:bg-zinc-900/50"
                     >
                       <td className="px-4 py-3">
                         <div className="flex items-center gap-3">
@@ -195,11 +195,11 @@ export default function Dashboard() {
                               className="h-8 w-8 rounded-full object-cover"
                             />
                           ) : (
-                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-zinc-800">
+                            <div className="flex h-8 w-8 items-center justify-center rounded-full bg-zinc-200 dark:bg-zinc-800">
                               <Heart className="h-4 w-4 text-zinc-500" />
                             </div>
                           )}
-                          <span className="font-medium text-zinc-100">
+                          <span className="font-medium text-zinc-900 dark:text-zinc-100">
                             {inv.inviteeName}
                           </span>
                         </div>
@@ -212,7 +212,7 @@ export default function Dashboard() {
                           {status.label}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-zinc-400">
+                      <td className="px-4 py-3 text-zinc-600 dark:text-zinc-400">
                         {new Date(inv.createdAt).toLocaleDateString("id-ID", {
                           day: "numeric",
                           month: "short",
@@ -237,7 +237,7 @@ export default function Dashboard() {
                           <Button
                             variant="ghost"
                             size="icon"
-                            className="h-8 w-8 text-zinc-500 hover:text-zinc-100"
+                            className="h-8 w-8 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
                             title="Buka undangan"
                             asChild
                           >
@@ -262,7 +262,7 @@ export default function Dashboard() {
               </tbody>
             </table>
           </div>
-          <div className="border-t border-zinc-800 px-4 py-3 text-xs text-zinc-500">
+          <div className="border-t border-zinc-200 px-4 py-3 text-xs text-zinc-500 dark:border-zinc-800">
             {invitations.length} undangan
           </div>
         </div>
@@ -285,12 +285,12 @@ function LocalInvitations() {
   if (items.length === 0) return null
 
   return (
-    <Card className="mt-6 border-zinc-800 bg-[#111113]">
+    <Card className="mt-6 border-zinc-200 dark:border-zinc-800 dark:bg-[#111113]">
       <CardHeader>
-        <CardTitle className="text-sm font-medium text-zinc-50">
+        <CardTitle className="text-sm font-medium text-zinc-900 dark:text-zinc-50">
           Undangan Offline
         </CardTitle>
-        <CardDescription className="text-xs text-zinc-500">
+        <CardDescription className="text-xs text-zinc-600 dark:text-zinc-500">
           Undangan yang dibuat sebelum login (tersimpan di perangkat ini)
         </CardDescription>
       </CardHeader>

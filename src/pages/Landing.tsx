@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react"
 import { motion, useMotionValue, useSpring } from "framer-motion"
-import { Heart, Sparkles, Share2, MessageCircle, ArrowRight, Clock, Star } from "lucide-react"
+import { Heart, Sparkles, Share2, MessageCircle, ArrowRight } from "lucide-react"
 import { Button } from "../components/ui/button"
 import { Card, CardContent } from "../components/ui/card"
 import { TicketCard } from "../components/ticket-card"
@@ -102,36 +102,6 @@ function MouseOrbs() {
   )
 }
 
-function CountdownTimer() {
-  const [t, setT] = useState({ days: 7, hours: 12, minutes: 45, seconds: 30 })
-  useEffect(() => {
-    if (typeof window === "undefined") return
-    const i = setInterval(() => setT(prev => {
-      if (prev.seconds > 0) return { ...prev, seconds: prev.seconds - 1 }
-      if (prev.minutes > 0) return { ...prev, minutes: prev.minutes - 1, seconds: 59 }
-      if (prev.hours > 0) return { ...prev, hours: prev.hours - 1, minutes: 59, seconds: 59 }
-      if (prev.days > 0) return { ...prev, days: prev.days - 1, hours: 23, minutes: 59, seconds: 59 }
-      return prev
-    }), 1000)
-    return () => clearInterval(i)
-  }, [])
-  return (
-    <div className="flex items-center gap-3 text-sm text-zinc-400">
-      <Clock className="h-4 w-4 text-rose-400" />
-      <div className="flex gap-1.5">
-        {[t.days, t.hours, t.minutes, t.seconds].map((v, i) => (
-          <span key={i} className="flex items-center gap-1.5">
-            <motion.span key={v} initial={{ y: 6, opacity: 0 }} animate={{ y: 0, opacity: 1 }} className="inline-block rounded-md bg-zinc-800 px-2 py-0.5 font-mono text-xs tabular-nums text-zinc-50">
-              {String(v).padStart(2, "0")}{["h","j","m","d"][i]}
-            </motion.span>
-            {i < 3 && <span className="text-zinc-600">:</span>}
-          </span>
-        ))}
-      </div>
-    </div>
-  )
-}
-
 /* ── 3D tilt card ── */
 function TiltCard({ children, className }: { children: React.ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null)
@@ -159,92 +129,72 @@ export default function Landing() {
     <>
       <FloatingHearts />
 
-      {/* Hero */}
-      <section className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden px-4">
+      {/* Hero — asymmetric split */}
+      <section className="relative flex min-h-[100dvh] items-center overflow-hidden px-4 py-20">
         <MouseOrbs />
 
-        <div className="relative z-10 mx-auto max-w-3xl text-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.2 }}
-            className="mb-6 inline-flex items-center gap-2 rounded-full border border-zinc-700 bg-zinc-900/50 px-4 py-1.5 text-xs text-zinc-400"
-          >
-            <Heart className="h-3 w-3 fill-rose-500 text-rose-500" />
-            Undangan Kencan Interaktif
-          </motion.div>
+        <div className="mx-auto grid w-full max-w-6xl items-center gap-12 lg:grid-cols-2">
+          {/* Left — content */}
+          <div className="relative z-10 max-w-xl">
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.2 }}
+              className="mb-6 inline-flex items-center gap-2 rounded-full border border-zinc-300 bg-white px-4 py-1.5 text-xs text-zinc-600 dark:border-zinc-700 dark:bg-zinc-900/50 dark:text-zinc-400"
+            >
+              <Heart className="h-3 w-3 fill-rose-500 text-rose-500" />
+              Undangan Kencan Interaktif
+            </motion.div>
 
-          <motion.h1
-            initial={{ opacity: 0, y: 30 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
-            className="mb-6 text-4xl font-bold leading-tight tracking-tight text-zinc-50 sm:text-5xl md:text-6xl"
-          >
-            Ajak{" "}
-            <span className="bg-gradient-to-r from-rose-400 to-rose-500 bg-clip-text text-transparent">Doi</span>{" "}
-            Kencan dengan Cara yang{" "}
-            <span className="text-rose-400" style={{ fontFamily: "var(--font-great-vibes)", fontWeight: 400 }}>Berbeda</span>
-          </motion.h1>
+            <motion.h1
+              initial={{ opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.6, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              className="mb-6 text-4xl font-bold leading-tight tracking-tight text-zinc-900 dark:text-zinc-50 sm:text-5xl md:text-6xl"
+            >
+              Ajak{" "}
+              <span className="text-rose-500 dark:text-rose-400">Doi</span>{" "}
+              Kencan dengan Cara yang{" "}
+              <span className="text-rose-500 dark:text-rose-400" style={{ fontFamily: "var(--font-great-vibes)", fontWeight: 400 }}>Berbeda</span>
+            </motion.h1>
 
-          <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.5 }}
-            className="mx-auto mb-8 max-w-xl text-base text-zinc-400 sm:text-lg"
-          >
-            Buat undangan kencan digital yang aesthetic dan interaktif.
-            Kirim tautannya, dan mereka bisa merespon langsung — menentukan jadwal,
-            aktivitas, dan dress code favorit mereka.
-          </motion.p>
+            <motion.p
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.5 }}
+              className="mb-8 max-w-xl text-base leading-relaxed text-zinc-600 dark:text-zinc-400 sm:text-lg"
+            >
+              Buat undangan kencan digital yang aesthetic dan interaktif.
+              Kirim tautannya, dan mereka bisa merespon langsung — menentukan jadwal,
+              aktivitas, dan dress code favorit mereka.
+            </motion.p>
 
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.65 }}
-            className="flex flex-col items-center gap-4 sm:flex-row sm:justify-center"
-          >
-            <Button variant="cta" size="lg" className="text-base" asChild>
-              <Link to="/guest">
-                Buat Undangan Sekarang <ArrowRight className="ml-1 h-4 w-4" />
-              </Link>
-            </Button>
-            <Button variant="outline" size="lg" asChild>
-              <a href="#features">Lihat Fitur</a>
-            </Button>
-          </motion.div>
+            <motion.div
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.5, delay: 0.65 }}
+              className="flex flex-col items-start gap-4 sm:flex-row"
+            >
+              <Button variant="cta" size="lg" className="text-base" asChild>
+                <Link to="/guest">
+                  Buat Undangan Sekarang <ArrowRight className="ml-1 h-4 w-4" />
+                </Link>
+              </Button>
+              <Button variant="outline" size="lg" asChild>
+                <a href="#features">Lihat Fitur</a>
+              </Button>
+            </motion.div>
 
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.5, delay: 0.8 }}
-            className="mt-8 flex justify-center"
-          >
-            <CountdownTimer />
-          </motion.div>
-        </div>
-
-        {/* Scroll indicator */}
-        <motion.div
-          initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }}
-          className="absolute bottom-8 flex flex-col items-center gap-1 text-zinc-600"
-        >
-          <motion.span animate={{ y: [0, 4, 0] }} transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }} className="text-xs">Scroll</motion.span>
-          <div className="h-8 w-5 rounded-full border border-zinc-700 p-1">
-            <motion.div animate={{ y: [0, 4, 0] }} transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }} className="mx-auto h-2 w-1 rounded-full bg-zinc-600" />
           </div>
-        </motion.div>
-      </section>
 
-      {/* Preview */}
-      <FadeUp>
-        <section className="border-t border-zinc-800 px-4 py-24">
-          <div className="mx-auto max-w-lg text-center">
-            <h2 className="mb-4 text-3xl font-bold text-zinc-50 sm:text-4xl">
-              Lihat <span className="text-rose-400" style={{ fontFamily: "var(--font-great-vibes)", fontWeight: 400 }}>Contohnya</span>
-            </h2>
-            <p className="mb-10 text-zinc-400">Begini tampilan undangan yang akan dikirim ke doi.</p>
-
-            <TiltCard className="text-left">
+          {/* Right — live ticket preview */}
+          <motion.div
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
+            className="w-full max-w-md justify-self-center lg:max-w-none"
+          >
+            <div className="rotate-0 transition-transform duration-500 hover:rotate-0 lg:-rotate-2 lg:hover:rotate-0">
               <TicketCard
                 invitation={{
                   _id: "jinv2026preview00000000000001" as unknown as Id<"invitations">,
@@ -258,41 +208,54 @@ export default function Landing() {
                   message: "Can't wait to spend this evening with you",
                 }}
               />
-            </TiltCard>
-          </div>
-        </section>
-      </FadeUp>
+            </div>
+          </motion.div>
+        </div>
+      </section>
 
       {/* Features */}
       <FadeUp>
-        <section id="features" className="border-t border-zinc-800 px-4 py-24">
+        <section id="features" className="border-t border-zinc-200 dark:border-zinc-800 px-4 py-24">
           <div className="mx-auto max-w-6xl">
             <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: 0.4 }} className="mb-16 text-center">
-              <h2 className="mb-4 text-3xl font-bold text-zinc-50 sm:text-4xl">
+              <h2 className="mb-4 text-3xl font-bold text-zinc-900 dark:text-zinc-50 sm:text-4xl">
                 Kenapa Pilih{" "}
-                <span className="text-rose-400" style={{ fontFamily: "var(--font-great-vibes)", fontWeight: 400 }}>Date Invitation</span>?
+                <span className="text-rose-500 dark:text-rose-400" style={{ fontFamily: "var(--font-great-vibes)", fontWeight: 400 }}>Date Invitation</span>?
               </h2>
-              <p className="mx-auto max-w-lg text-zinc-400">Cara modern dan romantis untuk mengajak kencan — tanpa awkwardness.</p>
+              <p className="mx-auto max-w-lg text-zinc-600 dark:text-zinc-400">Cara modern dan romantis untuk mengajak kencan — tanpa awkwardness.</p>
             </motion.div>
 
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="grid gap-6 lg:grid-cols-3">
               {features.map((f, i) => (
-                <motion.div key={i}
+                <motion.div
+                  key={i}
                   initial={{ opacity: 0, y: 28 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.4, delay: i * 0.1 }}
+                  className={i === 0 ? "lg:row-span-1" : ""}
                 >
                   <TiltCard>
-                    <Card className="group border-zinc-800 bg-[#111113] transition-all duration-300 hover:border-rose-500/30 hover:shadow-lg hover:shadow-rose-500/5">
-                      <CardContent className="flex flex-col items-center p-6 text-center">
-                        <motion.div className="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-rose-500/10 transition-colors"
+                    <Card
+                      className={`group h-full border-zinc-200 bg-white dark:border-zinc-800 dark:bg-[#111113] transition-all duration-300 hover:border-rose-500/30 ${
+                        i === 0 ? "lg:col-span-1 lg:p-2" : ""
+                      }`}
+                    >
+                      <CardContent
+                        className={`flex flex-col ${
+                          i % 2 === 0 ? "items-start justify-center p-8 text-left" : "items-center p-8 text-center"
+                        }`}
+                      >
+                        <motion.div
+                          className={`mb-5 flex h-12 w-12 items-center justify-center rounded-full bg-rose-500/10 transition-colors ${
+                            i % 2 === 0 ? "" : "mx-auto"
+                          }`}
                           whileHover={{ scale: 1.15, backgroundColor: "rgba(244,63,94,0.2)" }}
                         >
-                          <f.icon className="h-6 w-6 text-rose-400" />
+                          <f.icon className="h-6 w-6 text-rose-500 dark:text-rose-400" />
                         </motion.div>
-                        <h3 className="mb-2 text-lg font-semibold text-zinc-50">{f.title}</h3>
-                        <p className="text-sm text-zinc-400">{f.desc}</p>
+                        <h3 className={`mb-2 text-lg font-semibold text-zinc-900 dark:text-zinc-50 ${i % 2 === 0 ? "" : "text-center"}`}>{f.title}</h3>
+                        <p className={`text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 ${i % 2 === 0 ? "" : "text-center"}`}>{f.desc}</p>
                       </CardContent>
                     </Card>
                   </TiltCard>
@@ -305,13 +268,13 @@ export default function Landing() {
 
       {/* CTA */}
       <FadeUp>
-        <section className="border-t border-zinc-800 px-4 py-24">
+        <section className="border-t border-zinc-200 dark:border-zinc-800 px-4 py-24">
           <div className="mx-auto max-w-2xl text-center">
-            <h2 className="mb-4 text-3xl font-bold text-zinc-50 sm:text-4xl">
+            <h2 className="mb-4 text-3xl font-bold text-zinc-900 dark:text-zinc-50 sm:text-4xl">
               Siap Buat{" "}
-              <span className="text-rose-400" style={{ fontFamily: "var(--font-great-vibes)", fontWeight: 400 }}>Momen Spesial</span>?
+              <span className="text-rose-500 dark:text-rose-400" style={{ fontFamily: "var(--font-great-vibes)", fontWeight: 400 }}>Momen Spesial</span>?
             </h2>
-            <p className="mb-8 text-zinc-400">Tidak perlu login atau daftar. Langsung buat undangan dan bagikan ke doi.</p>
+            <p className="mb-8 text-zinc-600 dark:text-zinc-400">Tidak perlu login atau daftar. Langsung buat undangan dan bagikan ke doi.</p>
             <motion.div whileHover={{ scale: 1.04 }} whileTap={{ scale: 0.97 }} transition={{ type: "spring", stiffness: 400, damping: 17 }}>
               <Button variant="cta" size="lg" className="text-base" asChild>
                 <Link to="/guest">Buat Undangan Gratis <Heart className="ml-2 h-4 w-4 fill-current" /></Link>

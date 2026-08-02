@@ -137,12 +137,12 @@ export default function GuestCreate() {
             <span key={s} className={i <= step ? "text-rose-400" : ""}>{s}</span>
           ))}
         </div>
-        <div className="mt-2 h-1 rounded-full bg-zinc-800">
+        <div className="mt-2 h-1 rounded-full bg-zinc-200 dark:bg-zinc-800">
           <div className="h-1 rounded-full bg-rose-500 transition-all duration-300" style={{ width: `${progress}%` }} />
         </div>
       </div>
 
-      <div className="relative rounded-xl border border-zinc-800 bg-[#111113] p-6">
+      <div className="relative rounded-xl border border-zinc-200 bg-white p-6 dark:border-zinc-800 dark:bg-[#111113]">
         <AnimatePresence mode="wait">
           {/* ═══ STEP 0: Foto & Nama ═══ */}
           {step === 0 && (
@@ -152,8 +152,8 @@ export default function GuestCreate() {
                   <Heart className="h-5 w-5 fill-rose-500 text-rose-500" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-semibold text-zinc-50">Buat Undangan</h2>
-                  <p className="text-xs text-zinc-400">Isi data diri dulu yuk</p>
+                  <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">Buat Undangan</h2>
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400">Isi data diri dulu yuk</p>
                 </div>
               </div>
 
@@ -164,12 +164,12 @@ export default function GuestCreate() {
                     {photoPreview ? (
                       <div className="relative overflow-hidden rounded-lg">
                         <img src={photoPreview} alt="Pratinjau foto doi" className="h-36 w-full object-cover" />
-                        <button type="button" onClick={() => setPhotoPreview(null)} className="absolute right-2 top-2 rounded-full bg-zinc-900/80 px-3 py-1.5 text-xs text-zinc-400 hover:text-zinc-100">
+                        <button type="button" onClick={() => setPhotoPreview(null)} className="absolute right-2 top-2 rounded-full bg-zinc-900/80 px-3 py-1.5 text-xs text-zinc-100 hover:text-zinc-50 dark:text-zinc-400 dark:hover:text-zinc-100">
                           Hapus
                         </button>
                       </div>
                     ) : (
-                      <label htmlFor="photo" className="flex min-h-14 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-zinc-700 py-6 text-zinc-500 hover:border-zinc-500">
+                      <label htmlFor="photo" className="flex min-h-14 cursor-pointer flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-zinc-300 py-6 text-zinc-500 hover:border-zinc-500 dark:border-zinc-700">
                         <Upload className="h-5 w-5" />
                         <span className="text-xs">Upload foto doi (maks 1 MB)</span>
                         <input id="photo" type="file" accept="image/*" className="hidden" onChange={handlePhoto} />
@@ -204,13 +204,13 @@ export default function GuestCreate() {
           {/* ═══ STEP 1: Jadwal ═══ */}
           {step === 1 && (
             <motion.div key="s1" variants={slide} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }}>
-              <h2 className="mb-1 text-lg font-semibold text-zinc-50">Atur Jadwal</h2>
-              <p className="mb-5 text-xs text-zinc-400">Kapan kamu mau ngajak kencan?</p>
+              <h2 className="mb-1 text-lg font-semibold text-zinc-900 dark:text-zinc-50">Atur Jadwal</h2>
+              <p className="mb-5 text-xs text-zinc-600 dark:text-zinc-400">Kapan kamu mau ngajak kencan?</p>
 
               <div className="mb-4">
                 <Label htmlFor="date">Tanggal</Label>
                 <input id="date" type="date" value={date} onChange={e => setDate(e.target.value)} min={today()}
-                  className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-50 [color-scheme:dark]" />
+                  className="mt-1 w-full rounded-md border border-zinc-300 bg-zinc-100 px-3 py-2 text-sm text-zinc-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50 [color-scheme:dark]" />
               </div>
 
               <div className="mb-4">
@@ -221,7 +221,7 @@ export default function GuestCreate() {
                     return (
                       <button key={t.value} onClick={() => { setTimeSlot(active ? "" : t.value); setSpecificTime("") }}
                         aria-pressed={active}
-                        className={`flex min-h-12 flex-col items-center justify-center rounded-lg border p-2.5 text-xs transition-all ${active ? "border-rose-500/40 bg-rose-500/10 text-rose-400" : "border-zinc-700 bg-zinc-900 text-zinc-400 hover:bg-zinc-800"}`}>
+                        className={`flex min-h-12 flex-col items-center justify-center rounded-lg border p-2.5 text-xs transition-all ${active ? "border-rose-500/40 bg-rose-500/10 text-rose-400" : "border-zinc-300 bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800"}`}>
                         <t.icon className="mb-1 h-4 w-4" />
                         {t.label}
                       </button>
@@ -237,7 +237,7 @@ export default function GuestCreate() {
                     id="specificTime"
                     value={specificTime}
                     onChange={e => setSpecificTime(e.target.value)}
-                    className="mt-1 w-full rounded-md border border-zinc-700 bg-zinc-900 px-3 py-2 text-sm text-zinc-50 focus:border-rose-500 focus:outline-none"
+                    className="mt-1 w-full rounded-md border border-zinc-300 bg-zinc-100 px-3 py-2 text-sm text-zinc-900 focus:border-rose-500 focus:outline-none dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-50"
                   >
                     <option value="">Pilih jam...</option>
                     {TIMES.find(t => t.value === timeSlot)?.hours.map(h => (
@@ -284,8 +284,8 @@ export default function GuestCreate() {
           {/* ═══ STEP 2: Aktivitas ═══ */}
           {step === 2 && (
             <motion.div key="s2" variants={slide} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }}>
-              <h2 className="mb-1 text-lg font-semibold text-zinc-50">Mau Ngapain?</h2>
-              <p className="mb-5 text-xs text-zinc-400">Pilih aktivitas yang udah kamu rencanakan</p>
+              <h2 className="mb-1 text-lg font-semibold text-zinc-900 dark:text-zinc-50">Mau Ngapain?</h2>
+              <p className="mb-5 text-xs text-zinc-600 dark:text-zinc-400">Pilih aktivitas yang udah kamu rencanakan</p>
 
               <div className="mb-5 grid grid-cols-2 gap-2">
                 {ACTIVITIES.map(a => {
@@ -293,7 +293,7 @@ export default function GuestCreate() {
                   return (
                     <button key={a.label} onClick={() => toggleActivity(a.label)}
                       aria-pressed={active}
-                      className={`relative flex min-h-14 flex-col items-center justify-center rounded-lg border p-3 text-center text-xs transition-all ${active ? "border-rose-500/40 bg-rose-500/10 text-rose-400" : "border-zinc-700 bg-zinc-900 text-zinc-400 hover:bg-zinc-800"}`}>
+                      className={`relative flex min-h-14 flex-col items-center justify-center rounded-lg border p-3 text-center text-xs transition-all ${active ? "border-rose-500/40 bg-rose-500/10 text-rose-400" : "border-zinc-300 bg-zinc-100 text-zinc-600 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-400 dark:hover:bg-zinc-800"}`}>
                       {active && <span className="absolute right-1.5 top-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[8px] text-white">✓</span>}
                       <a.icon className="mb-1 h-5 w-5" />
                       {a.label}
@@ -312,8 +312,8 @@ export default function GuestCreate() {
           {/* ═══ STEP 3: Dress Code ═══ */}
           {step === 3 && (
             <motion.div key="s3" variants={slide} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }}>
-              <h2 className="mb-1 text-lg font-semibold text-zinc-50">Dress Code</h2>
-              <p className="mb-5 text-xs text-zinc-400">Biar kamu dan doi kompak</p>
+              <h2 className="mb-1 text-lg font-semibold text-zinc-900 dark:text-zinc-50">Dress Code</h2>
+              <p className="mb-5 text-xs text-zinc-600 dark:text-zinc-400">Biar kamu dan doi kompak</p>
 
               <div className="mb-4 space-y-2">
                 {DRESS_ITEMS.map(d => {
@@ -321,9 +321,9 @@ export default function GuestCreate() {
                   return (
                     <button key={d.label} onClick={() => setDressCode(active ? "" : d.label)}
                       aria-pressed={active}
-                      className={`flex min-h-12 w-full items-center gap-3 rounded-lg border p-3 text-sm transition-all ${active ? "border-rose-500/40 bg-rose-500/10" : "border-zinc-700 bg-zinc-900 hover:bg-zinc-800"}`}>
-                      <d.icon className={`h-5 w-5 ${active ? "text-rose-400" : "text-zinc-400"}`} />
-                      <span className={`flex-1 ${active ? "text-zinc-100" : "text-zinc-400"}`}>{d.label}</span>
+                      className={`flex min-h-12 w-full items-center gap-3 rounded-lg border p-3 text-sm transition-all ${active ? "border-rose-500/40 bg-rose-500/10" : "border-zinc-300 bg-zinc-100 hover:bg-zinc-200 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:bg-zinc-800"}`}>
+                      <d.icon className={`h-5 w-5 ${active ? "text-rose-500 dark:text-rose-400" : "text-zinc-500 dark:text-zinc-400"}`} />
+                      <span className={`flex-1 ${active ? "text-zinc-900 dark:text-zinc-100" : "text-zinc-600 dark:text-zinc-400"}`}>{d.label}</span>
                       <div className={`flex h-4 w-4 items-center justify-center rounded-full border ${active ? "border-rose-500 bg-rose-500" : "border-zinc-600"}`}>
                         {active && <div className="h-1.5 w-1.5 rounded-full bg-white" />}
                       </div>

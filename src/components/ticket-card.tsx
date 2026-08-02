@@ -136,7 +136,7 @@ export function TicketCard({ invitation }: { invitation: TicketData }) {
       if (i % 6 !== 0) ctx.fillRect(x, 0, w, canvas.height)
       x += w + ((hash * (i + 5)) % 3) + 1
     }
-  }, [theme, invitation._id])
+  }, [dark, invitation._id])
 
   const activities = invitation.activities
     ? invitation.activities.split(",").map(a => a.trim()).filter(Boolean)

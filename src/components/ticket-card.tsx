@@ -21,6 +21,7 @@ import {
   Sun,
 } from "lucide-react"
 import { getDateNightTitle } from "../lib/date-title"
+import { useTheme } from "../lib/use-theme"
 import type { Id } from "../../convex/_generated/dataModel"
 
 export type TicketData = {
@@ -41,10 +42,10 @@ export type TicketData = {
 export function TicketCard({ invitation }: { invitation: TicketData }) {
   const [copied, setCopied] = useState(false)
   const [isDownloading, setIsDownloading] = useState(false)
-  const [theme, setTheme] = useState<"dark" | "light">("dark")
+  const { dark, toggle } = useTheme()
   const barcodeRef = useRef<HTMLCanvasElement>(null)
   const ticketRef = useRef<HTMLDivElement>(null)
-  const isDark = theme === "dark"
+  const isDark = dark
 
   const passCode = `PASS-${invitation._id.slice(4, 12).toUpperCase()}`
   const sender = invitation.senderName || "Seseorang"
@@ -158,7 +159,7 @@ export function TicketCard({ invitation }: { invitation: TicketData }) {
 
         {/* Sliding Theme Switcher */}
         <button
-          onClick={() => setTheme(isDark ? "light" : "dark")}
+          onClick={toggle}
           aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
           className={`flex h-7 w-14 items-center rounded-full p-1 transition-colors duration-300 ${
             isDark ? "bg-zinc-800" : "bg-zinc-300"

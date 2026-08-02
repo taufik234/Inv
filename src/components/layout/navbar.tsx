@@ -1,40 +1,13 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import { Heart, Menu, X, Sun, Moon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import { Link } from "react-router-dom"
 import { useConvexAuth } from "convex/react"
 import { authClient } from "@/lib/auth-client"
-
-function useTheme() {
-  const [dark, setDark] = useState(false)
-
-  useEffect(() => {
-    const stored = localStorage.getItem("theme")
-    if (stored === "dark") {
-      setDark(true)
-      document.documentElement.classList.add("dark")
-    }
-  }, [])
-
-  const toggle = () => {
-    setDark(prev => {
-      const next = !prev
-      if (next) {
-        document.documentElement.classList.add("dark")
-        localStorage.setItem("theme", "dark")
-      } else {
-        document.documentElement.classList.remove("dark")
-        localStorage.setItem("theme", "light")
-      }
-      return next
-    })
-  }
-
-  return { dark, toggle }
-}
+import { useTheme } from "@/lib/use-theme"
 
 export function Navbar() {
   const [open, setOpen] = useState(false)

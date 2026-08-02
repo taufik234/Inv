@@ -6,6 +6,7 @@ import { Heart, Sparkles, Share2, MessageCircle, ArrowRight } from "lucide-react
 import { Button } from "../components/ui/button"
 import { Card, CardContent } from "../components/ui/card"
 import { TicketCard } from "../components/ticket-card"
+import { MagneticButton } from "../components/magnetic-button"
 import type { Id } from "../../convex/_generated/dataModel"
 import { Link } from "react-router-dom"
 
@@ -175,11 +176,13 @@ export default function Landing() {
               transition={{ duration: 0.5, delay: 0.65 }}
               className="flex flex-col items-start gap-4 sm:flex-row"
             >
-              <Button variant="cta" size="lg" className="text-base" asChild>
-                <Link to="/guest">
-                  Buat Undangan Sekarang <ArrowRight className="ml-1 h-4 w-4" />
-                </Link>
-              </Button>
+              <MagneticButton>
+                <Button variant="cta" size="lg" className="text-base" asChild>
+                  <Link to="/guest">
+                    Buat Undangan Sekarang <ArrowRight className="ml-1 h-4 w-4" />
+                  </Link>
+                </Button>
+              </MagneticButton>
               <Button variant="outline" size="lg" asChild>
                 <a href="#features">Lihat Fitur</a>
               </Button>

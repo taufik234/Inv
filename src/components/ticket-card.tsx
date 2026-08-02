@@ -122,19 +122,38 @@ export function TicketCard({ invitation }: { invitation: TicketData }) {
     if (!canvas) return
     const ctx = canvas.getContext("2d")
     if (!ctx) return
-    canvas.width = 300
-    canvas.height = 50
+    const H = 50
+    // canvas pixel width = CSS width, supaya 1:1 (ga blur / kepotong)
+    canvas.width = canvas.clientWidth || 240
+    canvas.height = H
     ctx.clearRect(0, 0, canvas.width, canvas.height)
 
     const hash = [...String(invitation._id)].reduce((a, c) => a * 31 + c.charCodeAt(0), 7)
-    let x = 0
-    for (let i = 0; i < 75 && x < canvas.width; i++) {
+    // generate semua bar dulu, hitung total lebar
+    const bars: { w: number; gap: number; c: string }[] = []
+    let total = 0
+    for (let i = 0; i < 75; i++) {
       const w = ((hash * (i + 3) * 11) % 3) + 1
-      ctx.fillStyle = isDark
-        ? (i % 7 === 0 ? "#f43f5e" : "#e4e4e7")
-        : (i % 7 === 0 ? "#e11d48" : "#27272a")
-      if (i % 6 !== 0) ctx.fillRect(x, 0, w, canvas.height)
-      x += w + ((hash * (i + 5)) % 3) + 1
+      const gap = ((hash * (i + 5)) % 3) + 1
+      if (i % 6 !== 0) {
+        total += w
+        bars.push({
+          w,
+          gap,
+          c: isDark
+            ? (i % 7 === 0 ? "#f43f5e" : "#e4e4e7")
+            : (i % 7 === 0 ? "#e11d48" : "#27272a"),
+        })
+      }
+    }
+    // total = jumlah lebar bar + gap antar bar (exclude gap terakhir biar simetris)
+    const totalWidth = bars.reduce((s, b) => s + b.w + b.gap, 0) - (bars[bars.length - 1]?.gap ?? 0)
+    // mulai dari tengah: gap kiri/kanan rata
+    let x = (canvas.width - totalWidth) / 2
+    for (const b of bars) {
+      ctx.fillStyle = b.c
+      ctx.fillRect(x, 0, b.w, H)
+      x += b.w + b.gap
     }
   }, [dark, invitation._id])
 
@@ -437,7 +456,7 @@ export function TicketCard({ invitation }: { invitation: TicketData }) {
 
             <canvas
               ref={barcodeRef}
-              className="mb-3 h-10 w-full max-w-[240px] opacity-90"
+              className="mb-3 h-10 w-[240px] opacity-90"
               aria-hidden="true"
             />
 
@@ -464,7 +483,7 @@ export function TicketCard({ invitation }: { invitation: TicketData }) {
                 isDark ? "text-zinc-600" : "text-zinc-400"
               }`}
             >
-              Admit One • {sender}
+              Dari {sender}
             </p>
           </div>
         </div>

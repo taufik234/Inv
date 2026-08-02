@@ -96,6 +96,7 @@ function SuccessContent({ id, name, invitation }: { id: string; name: string; in
               dressCode: invitation.dressCode,
               message: invitation.message,
               photoUrl: invitation.photoUrl,
+              template: invitation.template,
             }}
           />
         </div>

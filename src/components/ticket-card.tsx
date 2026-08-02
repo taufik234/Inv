@@ -7,25 +7,27 @@ import {
   Calendar,
   Clock,
   MapPin,
-  CheckCircle,
+  Lock,
   Copy,
   Check,
-  Lock,
   Sparkles,
   Ticket,
   Download,
+  Loader2,
   MessageCircle,
   ExternalLink,
-  Loader2,
   Moon,
   Sun,
 } from "lucide-react"
 import { getDateNightTitle } from "../lib/date-title"
 import { useTheme } from "../lib/use-theme"
 import type { Id } from "../../convex/_generated/dataModel"
+import { TicketActions } from "./ticket-actions"
+import { TicketCardLuxury } from "./ticket-luxury"
+import { TicketCardBrut } from "./ticket-brut"
 
 export type TicketData = {
-  _id: Id<"invitations">
+  _id: Id<"invitations"> | string
   senderName?: string
   inviteeName: string
   dateSelected?: string
@@ -37,17 +39,32 @@ export type TicketData = {
   dressCode?: string
   message?: string
   photoUrl?: string
+  template?: "modern" | "luxury" | "brut"
 }
 
+// Dispatcher: pilih template tiket berdasar invitation.template
 export function TicketCard({ invitation }: { invitation: TicketData }) {
+  const template = invitation.template || "modern"
+  const ticketRef = useRef<HTMLDivElement>(null)
+  const passCode = `PASS-${String(invitation._id).slice(4, 12).toUpperCase()}`
+
+  if (template === "luxury") {
+    return <TicketCardLuxury invitation={invitation} passCode={passCode} ticketRef={ticketRef} />
+  }
+  if (template === "brut") {
+    return <TicketCardBrut invitation={invitation} passCode={passCode} ticketRef={ticketRef} />
+  }
+
+  return <ModernTicket invitation={invitation} passCode={passCode} ticketRef={ticketRef} />
+}
+
+// ── Template modern (default) — desain lama dipertahankan ──
+function ModernTicket({ invitation, passCode, ticketRef }: { invitation: TicketData; passCode: string; ticketRef: React.RefObject<HTMLDivElement | null> }) {
   const [copied, setCopied] = useState(false)
-  const [isDownloading, setIsDownloading] = useState(false)
   const { dark, toggle } = useTheme()
   const barcodeRef = useRef<HTMLCanvasElement>(null)
-  const ticketRef = useRef<HTMLDivElement>(null)
   const isDark = dark
 
-  const passCode = `PASS-${invitation._id.slice(4, 12).toUpperCase()}`
   const sender = invitation.senderName || "Seseorang"
   const locName = invitation.locationName || invitation.location
   const locUrl = invitation.locationUrl
@@ -69,67 +86,18 @@ export function TicketCard({ invitation }: { invitation: TicketData }) {
     setTimeout(() => setCopied(false), 2000)
   }, [passCode])
 
-  // Download ticket as PNG — dynamic import so it never blocks render
-  const handleDownload = useCallback(async () => {
-    if (!ticketRef.current) return
-    setIsDownloading(true)
-    try {
-      const { default: html2canvas } = await import("html2canvas-pro")
-      const canvas = await html2canvas(ticketRef.current, {
-        scale: 3,
-        useCORS: true,
-        backgroundColor: null,
-        logging: false,
-      })
-      const link = document.createElement("a")
-      link.download = `Undangan-Date-${invitation.inviteeName.replace(/\s+/g, "_")}.png`
-      link.href = canvas.toDataURL("image/png", 1.0)
-      link.click()
-    } catch (e) {
-      console.error("Download gagal:", e)
-    } finally {
-      setIsDownloading(false)
-    }
-  }, [invitation.inviteeName])
-
-  // Send via WhatsApp
-  const handleSendWhatsApp = useCallback(() => {
-    const dateStr = invitation.dateSelected
-      ? new Date(invitation.dateSelected + "T12:00:00").toLocaleDateString("id-ID", {
-          weekday: "long",
-          day: "numeric",
-          month: "long",
-          year: "numeric",
-        })
-      : "—"
-    const text =
-      `Hai ${invitation.inviteeName}! 💖%0A%0A` +
-      `Kamu mendapatkan undangan date night spesial:%0A%0A` +
-      `*${getDateNightTitle(invitation.timeSelected)}* 🎟️%0A%0A` +
-      `📅 *Tanggal:* ${dateStr}%0A` +
-      `⏰ *Waktu:* ${invitation.timeSelected || "—"} WIB%0A` +
-      (locName ? `📍 *Lokasi:* ${locName}%0A` : "") +
-      `%0A*The Plan:*%0A${invitation.activities || "—"}%0A%0A` +
-      `*Dress Code:* ${invitation.dressCode || "—"}%0A%0A` +
-      `Pesan dari ${sender}:%0A"${invitation.message || ""}"%0A%0A` +
-      `Kode Pass: ${passCode}`
-    window.open(`https://wa.me/?text=${text}`, "_blank")
-  }, [invitation, sender, passCode, locName])
-
-  // Barcode — deterministic hash from invitation id
+  // Barcode — deterministic hash dari invitation id
   useEffect(() => {
     const canvas = barcodeRef.current
     if (!canvas) return
     const ctx = canvas.getContext("2d")
     if (!ctx) return
     const H = 50
-    // canvas pixel width = CSS width, supaya 1:1 (ga blur / kepotong)
     canvas.width = canvas.clientWidth || 240
     canvas.height = H
     ctx.clearRect(0, 0, canvas.width, canvas.height)
 
     const hash = [...String(invitation._id)].reduce((a, c) => a * 31 + c.charCodeAt(0), 7)
-    // generate semua bar dulu, hitung total lebar
     const bars: { w: number; gap: number; c: string }[] = []
     let total = 0
     for (let i = 0; i < 75; i++) {
@@ -146,9 +114,7 @@ export function TicketCard({ invitation }: { invitation: TicketData }) {
         })
       }
     }
-    // total = jumlah lebar bar + gap antar bar (exclude gap terakhir biar simetris)
     const totalWidth = bars.reduce((s, b) => s + b.w + b.gap, 0) - (bars[bars.length - 1]?.gap ?? 0)
-    // mulai dari tengah: gap kiri/kanan rata
     let x = (canvas.width - totalWidth) / 2
     for (const b of bars) {
       ctx.fillStyle = b.c
@@ -489,36 +455,8 @@ export function TicketCard({ invitation }: { invitation: TicketData }) {
         </div>
       </motion.div>
 
-      {/* ── ACTION BUTTONS: Download & WhatsApp ── */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3, duration: 0.5 }}
-        className="mt-6 grid grid-cols-2 gap-3"
-      >
-        <button
-          onClick={handleDownload}
-          disabled={isDownloading}
-          className={`flex items-center justify-center gap-2 rounded-2xl py-3.5 font-semibold transition-all active:scale-95 disabled:opacity-70 disabled:active:scale-100 ${
-            isDark ? "bg-zinc-100 text-zinc-900 hover:bg-white" : "bg-zinc-900 text-white hover:bg-zinc-800"
-          }`}
-        >
-          {isDownloading ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
-          ) : (
-            <Download className="h-4 w-4" />
-          )}
-          <span className="text-sm">{isDownloading ? "Processing..." : "Download PNG"}</span>
-        </button>
-
-        <button
-          onClick={handleSendWhatsApp}
-          className="flex items-center justify-center gap-2 rounded-2xl bg-[#25D366] py-3.5 font-semibold text-white shadow-lg shadow-[#25D366]/20 transition-all hover:bg-[#1ebe5a] active:scale-95"
-        >
-          <MessageCircle className="h-4 w-4 fill-current" />
-          <span className="text-sm">WhatsApp</span>
-        </button>
-      </motion.div>
+      {/* Action buttons — dipakai dua template */}
+      <TicketActions invitation={invitation} passCode={passCode} ticketRef={ticketRef} />
     </div>
   )
 }

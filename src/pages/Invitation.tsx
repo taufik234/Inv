@@ -56,6 +56,26 @@ function Wizard({ id }: { id: Id<"invitations"> }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const confettiRunning = useRef(false)
 
+  // Template brut: set bg halaman (body) jadi krem + dot neobrutalism — seperti desain asli.
+  useEffect(() => {
+    const isBrut = invitation?.template === "brut" && step === "ticket"
+    const el = document.body
+    if (isBrut) {
+      el.style.backgroundColor = "#E8E4E0"
+      el.style.backgroundImage = "radial-gradient(#000 1px, transparent 1px)"
+      el.style.backgroundSize = "24px 24px"
+    } else {
+      el.style.backgroundColor = ""
+      el.style.backgroundImage = ""
+      el.style.backgroundSize = ""
+    }
+    return () => {
+      el.style.backgroundColor = ""
+      el.style.backgroundImage = ""
+      el.style.backgroundSize = ""
+    }
+  }, [invitation?.template, step])
+
   useEffect(() => {
     if (invitation !== undefined && step === "loading") {
       if (invitation) {
@@ -190,6 +210,7 @@ function Wizard({ id }: { id: Id<"invitations"> }) {
       </Helmet>
 
       {step === "ticket" && <canvas ref={canvasRef} className="pointer-events-none fixed inset-0 z-50" />}
+      {/* Ambient — rose glow utk semua (brut pakai body bg neobrutalism, lihat effect) */}
       <div className="pointer-events-none fixed inset-0 flex items-center justify-center">
         <div className="h-[500px] w-[500px] rounded-full bg-rose-500/5 blur-[120px]" />
       </div>
@@ -294,6 +315,7 @@ function Wizard({ id }: { id: Id<"invitations"> }) {
                   dressCode: invitation.dressCode,
                   message: msg || invitation.message || undefined,
                   photoUrl: invitation.photoUrl,
+                  template: invitation.template,
                 }}
               />
               <p className="mt-4 text-center font-mono text-[11px] text-zinc-400">

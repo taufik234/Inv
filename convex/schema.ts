@@ -19,6 +19,7 @@ export default defineSchema({
     status: v.union(v.literal("PENDING"), v.literal("ACCEPTED"), v.literal("REJECTED")),
     userId: v.optional(v.string()),
     createdAt: v.number(),
+    template: v.optional(v.union(v.literal("modern"), v.literal("luxury"), v.literal("brut"))),
   })
     .index("by_userId", ["userId"])
     .index("by_status", ["status"]),

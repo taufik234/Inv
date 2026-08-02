@@ -45,9 +45,65 @@ function today() {
 }
 
 const slide = { enter: { opacity: 0, x: 40 }, center: { opacity: 1, x: 0 }, exit: { opacity: 0, x: -40 } }
-const STEPS = ["Foto & Nama", "Jadwal", "Aktivitas", "Dress Code", "Selesai"]
+const STEPS = ["Foto & Nama", "Jadwal", "Aktivitas", "Template", "Dress Code", "Selesai"]
 
-type Step = 0 | 1 | 2 | 3 | 4
+const TEMPLATES = [
+  { id: "modern", name: "Modern", desc: "Bersih, minimalis, rose", dot: "bg-rose-500" },
+  { id: "luxury", name: "Luxury", desc: "Mewah amber/gold, serif", dot: "bg-amber-400" },
+  { id: "brut", name: "Brut", desc: "Neobrutalism, warna tegas", dot: "bg-[#FF2D00]" },
+] as const satisfies readonly { id: "modern" | "luxury" | "brut"; name: string; desc: string; dot: string }[]
+
+// Miniature visual tiap template (skeuomorphic, bukan teks)
+function TemplatePreview({ id }: { id: "modern" | "luxury" | "brut" }) {
+  if (id === "brut") {
+    return (
+      <div className="relative h-20 overflow-hidden rounded-lg border-2 border-black bg-white p-2 text-black" style={{ boxShadow: "3px 3px 0 0 #000" }}>
+        <div className="mb-1 flex items-center gap-1">
+          <span className="h-2 w-2 bg-black" />
+          <span className="text-[6px] font-bold uppercase tracking-widest text-black/60" style={{ fontFamily: "var(--font-jbmono)" }}>ID: NEO-0001</span>
+        </div>
+        <div className="text-[9px] font-bold leading-tight" style={{ fontFamily: "var(--font-grotesk)" }}>Nama Doi</div>
+        <div className="mt-1 flex items-center gap-1">
+          <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-[#FF2D00]"><Heart className="h-2 w-2 fill-white text-white" /></span>
+          <div className="h-1 flex-1 rounded-sm bg-[#FFE500] border border-black/20" />
+        </div>
+        <div className="mt-1 flex h-2.5 w-[60px] gap-[1px]">
+          {[1, 3, 1, 2, 4, 1, 5, 2, 1].map((w, i) => (
+            <div key={i} className="h-full bg-black" style={{ width: `${w}px` }} />
+          ))}
+        </div>
+      </div>
+    )
+  }
+  if (id === "luxury") {
+    return (
+      <div className="relative h-20 overflow-hidden rounded-lg border border-amber-400/30 bg-gradient-to-br from-stone-950 to-[#1a1410] p-2 text-amber-50">
+        <div className="mb-0.5 text-[6px] uppercase tracking-[0.2em] text-amber-200/50">Cordially Invited</div>
+        <div className="text-[9px] font-bold tracking-tight" style={{ fontFamily: "var(--font-playfair)" }}>Aurora Wijaya</div>
+        <div className="mt-1 flex items-center gap-1">
+          <span className="h-3 w-3 rounded-full bg-amber-400/20"><Heart className="h-2 w-2 text-amber-300" style={{ margin: 2 }} /></span>
+          <div className="h-1 flex-1 rounded-sm bg-amber-400/20" />
+          <div className="h-1 flex-1 rounded-sm bg-amber-400/20" />
+        </div>
+        <div className="barcode mt-1 h-2.5 w-[60px] rounded-[1px] opacity-70" />
+      </div>
+    )
+  }
+  return (
+    <div className="relative h-20 overflow-hidden rounded-lg border border-zinc-200 bg-white p-2 text-zinc-900 shadow-sm dark:border-zinc-700 dark:bg-zinc-900 dark:text-zinc-100">
+      <div className="text-[6px] font-mono uppercase tracking-widest text-zinc-400">Invitation For</div>
+      <div className="text-[9px] font-bold tracking-tight">Nama Doi</div>
+      <div className="mt-1 flex items-center gap-1">
+        <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-rose-500 text-white"><Heart className="h-2 w-2 fill-current" /></span>
+        <div className="h-1 flex-1 rounded-sm bg-rose-100 dark:bg-rose-900/40" />
+        <div className="h-1 flex-1 rounded-sm bg-rose-100 dark:bg-rose-900/40" />
+      </div>
+      <div className="mt-1 h-2.5 w-[60px] rounded-[1px] bg-zinc-200 dark:bg-zinc-700 [background-image:repeating-linear-gradient(to_right,#a1a1aa_0,#a1a1aa_1px,transparent_1px,transparent_2px)]" />
+    </div>
+  )
+}
+
+type Step = 0 | 1 | 2 | 3 | 4 | 5
 
 export default function GuestCreate() {
   const navigate = useNavigate()
@@ -74,6 +130,7 @@ export default function GuestCreate() {
   const [activities, setActivities] = useState<string[]>([])
 
   const [dressCode, setDressCode] = useState("")
+  const [template, setTemplate] = useState<"modern" | "luxury" | "brut">("modern")
 
   const handlePhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -114,6 +171,7 @@ export default function GuestCreate() {
         activities: activities.length ? activities.join(", ") : undefined,
         dressCode: dressCode || undefined,
         userId,
+        template,
       })
 
       const local = JSON.parse(localStorage.getItem("invitations") || "[]")
@@ -309,9 +367,46 @@ export default function GuestCreate() {
             </motion.div>
           )}
 
-          {/* ═══ STEP 3: Dress Code ═══ */}
+          {/* ═══ STEP 3: Template ═══ */}
           {step === 3 && (
             <motion.div key="s3" variants={slide} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }}>
+              <h2 className="mb-1 text-lg font-semibold text-zinc-900 dark:text-zinc-50">Pilih Template Tiket</h2>
+              <p className="mb-5 text-xs text-zinc-600 dark:text-zinc-400">Gaya tiket yang kamu mau</p>
+
+              <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-3">
+                {TEMPLATES.map(t => {
+                  const active = template === t.id
+                  return (
+                    <button
+                      key={t.id}
+                      onClick={() => setTemplate(t.id)}
+                      aria-pressed={active}
+                      className={`relative flex flex-col gap-2 rounded-xl border p-3 text-left transition-all ${active ? "border-rose-500/50 ring-1 ring-rose-500/30" : "border-zinc-300 hover:border-zinc-400 dark:border-zinc-700 dark:hover:border-zinc-600"}`}
+                    >
+                      <TemplatePreview id={t.id} />
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-1.5">
+                          <span className={`h-2 w-2 rounded-full ${t.dot}`} />
+                          <span className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">{t.name}</span>
+                        </div>
+                        {active && <span className="flex h-4 w-4 items-center justify-center rounded-full bg-rose-500 text-[8px] text-white">✓</span>}
+                      </div>
+                      <p className="text-[11px] text-zinc-500 dark:text-zinc-400">{t.desc}</p>
+                    </button>
+                  )
+                })}
+              </div>
+
+              <div className="flex gap-2">
+                <Button variant="ghost" onClick={() => goTo(2)}><ArrowLeft className="h-4 w-4" /> Kembali</Button>
+                <Button className="flex-1" onClick={() => goTo(4)}>Lanjut <ArrowRight className="h-4 w-4" /></Button>
+              </div>
+            </motion.div>
+          )}
+
+          {/* ═══ STEP 4: Dress Code ═══ */}
+          {step === 4 && (
+            <motion.div key="s4" variants={slide} initial="enter" animate="center" exit="exit" transition={{ duration: 0.25 }}>
               <h2 className="mb-1 text-lg font-semibold text-zinc-900 dark:text-zinc-50">Dress Code</h2>
               <p className="mb-5 text-xs text-zinc-600 dark:text-zinc-400">Biar kamu dan doi kompak</p>
 
@@ -340,7 +435,7 @@ export default function GuestCreate() {
               {error && <p className="mb-3 text-center text-sm text-rose-400">{error}</p>}
 
               <div className="flex gap-2">
-                <Button variant="ghost" onClick={() => goTo(2)}><ArrowLeft className="h-4 w-4" /> Kembali</Button>
+                <Button variant="ghost" onClick={() => goTo(3)}><ArrowLeft className="h-4 w-4" /> Kembali</Button>
                 <Button className="flex-1" onClick={handleSubmit} disabled={loading}>
                   {loading ? "Menyimpan..." : "Buat Undangan!"} {!loading && <Sparkles className="h-4 w-4" />}
                 </Button>

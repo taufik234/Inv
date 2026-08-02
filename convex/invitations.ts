@@ -14,6 +14,7 @@ export const create = mutation({
     activities: v.optional(v.string()),
     dressCode: v.optional(v.string()),
     userId: v.optional(v.string()),
+    template: v.optional(v.union(v.literal("modern"), v.literal("luxury"), v.literal("brut"))),
   },
   handler: async (ctx, args) => {
     const id = await ctx.db.insert("invitations", {
@@ -30,6 +31,7 @@ export const create = mutation({
       status: "PENDING",
       userId: args.userId,
       createdAt: Date.now(),
+      template: args.template,
     })
     return id
   },

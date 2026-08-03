@@ -2,13 +2,13 @@
 
 import { useSearchParams, Link } from "react-router-dom"
 import { useState } from "react"
-import { useQuery } from "convex/react"
+import { useInvitationData } from "../lib/use-invitation-data"
 import { Heart, Check, Copy, Share2, ArrowLeft, Loader2, Sparkles } from "lucide-react"
 import { Button } from "../components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../components/ui/card"
 import { TicketCard } from "../components/ticket-card"
 import { api } from "../../convex/_generated/api"
-import type { Id } from "../../convex/_generated/dataModel"
+import type { Id, Doc } from "../../convex/_generated/dataModel"
 
 function isConvexId(id: string): id is Id<"invitations"> {
   return id.length >= 28
@@ -30,11 +30,11 @@ function SimpleSuccess({ id }: { id: string }) {
 }
 
 function TicketPreview({ id }: { id: Id<"invitations"> }) {
-  const invitation = useQuery(api.invitations.get, { id })
+  const { invitation, loading, missing } = useInvitationData(id)
   const name = invitation?.inviteeName || "Doi"
 
-  // Bug #3: null (tak ada/telah dihapus) & undefined (loading) sama-sama di-handle.
-  if (invitation === undefined) {
+  // #8: hook memberi loading/missing — null & undefined sama-sama di-handle.
+  if (loading) {
     return (
       <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-rose-500" />
@@ -42,7 +42,7 @@ function TicketPreview({ id }: { id: Id<"invitations"> }) {
     )
   }
 
-  if (invitation === null) {
+  if (missing || !invitation) {
     return (
       <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4">
         <div className="max-w-sm text-center">
@@ -61,7 +61,7 @@ function TicketPreview({ id }: { id: Id<"invitations"> }) {
   return <SuccessContent id={id} name={name} invitation={invitation} />
 }
 
-function SuccessContent({ id, name, invitation }: { id: string; name: string; invitation?: NonNullable<ReturnType<typeof useQuery<typeof api.invitations.get>>> }) {
+function SuccessContent({ id, name, invitation }: { id: string; name: string; invitation?: Doc<"invitations"> }) {
   const link = `${window.location.origin}/i/${id}`
   const [copied, setCopied] = useState(false)
 

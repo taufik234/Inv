@@ -7,12 +7,12 @@
 - [x] Bug #4: Validasi & sanitasi input pada mutation `createInvitation` (trim, limit name ≤60 & message ≤500, validasi waktu non-past, clean activities format) + UI error feedback di `GuestCreate`.
 
 ## FASE 2: Refactoring & Security (P2)
-- [ ] #5: User Sync / Claim Local Invitations ke user login via mutation `claimLocal`.
-- [ ] #6: Audit & rapikan padding navbar (`pt-16`) di mobile & desktop.
-- [ ] #7: Buat custom hook `useTicketActions` (DRY) untuk 3 template tiket.
-- [ ] #8: Eliminasi double-fetch query Convex dengan custom hook `useInvitationData`.
-- [ ] #9: Proteksi mutation `create` & `respond`/`accept` dengan auth check.
-- [ ] #10: Lengkapi `README.md` (setup Convex, Better Auth, env, & deploy).
+- [x] #5: User Sync / Claim Local Invitations ke user login via mutation `claimLocal`.
+- [x] #6: Audit & rapikan padding navbar (`pt-16`) di mobile & desktop. (`main.pt-16` global = h-16 navbar, konsisten semua halaman; tak perlu ubah.)
+- [x] #7: Buat custom hook `useTicketActions` (DRY) untuk 3 template tiket.
+- [x] #8: Eliminasi double-fetch query Convex dengan custom hook `useInvitationData`.
+- [x] #9: Proteksi mutation `create` & `respond`/`accept` dengan auth check.
+- [x] #10: Lengkapi `README.md` (setup Convex, Better Auth, env, & deploy) + `.env.example`.
 
 ## FASE 3: Core Flow & Interactive (P3)
 - [ ] Fitur Edit Undangan di route `/guest/{id}/edit` (reuse `GuestCreate` + update mutation).

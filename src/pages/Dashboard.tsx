@@ -4,6 +4,7 @@ import { useState, useEffect } from "react"
 import { useNavigate, Link } from "react-router-dom"
 import { useQuery, useMutation } from "convex/react"
 import { useConvexAuth } from "convex/react"
+import { useCallback } from "react"
 import { authClient } from "../lib/auth-client"
 import {
   Heart,
@@ -35,13 +36,36 @@ export default function Dashboard() {
   const { isLoading: authLoading, isAuthenticated } = useConvexAuth()
   const currentUser = useQuery(api.users.getCurrentUser)
   const deleteInvitation = useMutation(api.invitations.remove)
+  const claimLocal = useMutation(api.invitations.claimLocal)
 
   const invitations = useQuery(
     api.invitations.listByUser,
     currentUser?._id ? { userId: currentUser._id } : "skip"
   )
 
+  // #5: sync undangan guest (localStorage) ke user login, lalu bersihkan local.
+  const syncLocalInvitations = useCallback(async (userIds: string[]) => {
+    if (!userIds.length) return
+    try {
+      await claimLocal({ ids: userIds as never })
+      localStorage.removeItem("invitations")
+    } catch { /* silent — biar tak blokir dashboard */ }
+  }, [claimLocal])
+
   const [copiedId, setCopiedId] = useState<string | null>(null)
+
+  // Saat login & sudah render, klaim undangan local sekali.
+  useEffect(() => {
+    if (!isAuthenticated || !currentUser?._id) return
+    try {
+      const raw = localStorage.getItem("invitations")
+      if (raw) {
+        const items = JSON.parse(raw)
+        const ids = Array.isArray(items) ? items.map(i => i.id).filter(Boolean) : []
+        if (ids.length) syncLocalInvitations(ids)
+      }
+    } catch { /* silent */ }
+  }, [isAuthenticated, currentUser?._id, syncLocalInvitations])
 
   const handleDelete = async (id: Id<"invitations">) => {
     if (!confirm("Hapus undangan ini?")) return

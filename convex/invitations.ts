@@ -1,5 +1,6 @@
 import { v } from "convex/values"
 import { mutation, query } from "./_generated/server"
+import { authComponent } from "./auth"
 
 // Sanitasi string: trim + hilangkan koma ganda; tak jadi empty → undefined.
 function clean(v?: string, max = 500): string | undefined {
@@ -31,10 +32,14 @@ export const create = mutation({
     locationUrl: v.optional(v.string()),
     activities: v.optional(v.string()),
     dressCode: v.optional(v.string()),
-    userId: v.optional(v.string()),
     template: v.optional(v.union(v.literal("modern"), v.literal("luxury"), v.literal("brut"))),
   },
   handler: async (ctx, args) => {
+    // #9: userId ditentukan server. Jika login → user._id; guest → undefined.
+    // Client TIDAK bisa spoof userId via arg.
+    const user = await authComponent.getAuthUser(ctx)
+    const userId = user?._id ?? undefined
+
     const inviteeName = clean(args.inviteeName, 60)
     if (!inviteeName) throw new Error("Nama doi wajib diisi")
 
@@ -66,11 +71,32 @@ export const create = mutation({
       activities,
       dressCode: clean(args.dressCode, 60),
       status: "PENDING",
-      userId: args.userId,
+      userId,
       createdAt: Date.now(),
       template: args.template,
     })
     return id
+  },
+})
+
+// #5: Attach localStorage (guest) invitations ke user login.
+// Hanya patch invitation yang BELUM punya userId (aset guest tak terklaim).
+export const claimLocal = mutation({
+  args: { ids: v.array(v.id("invitations")) },
+  handler: async (ctx, args) => {
+    const user = await authComponent.getAuthUser(ctx)
+    if (!user) return 0
+    const userId = user._id
+    let claimed = 0
+    for (const id of args.ids) {
+      const inv = await ctx.db.get(id)
+      // Hanya klaim jika belum dimiliki siapa pun.
+      if (inv && !inv.userId) {
+        await ctx.db.patch(id, { userId })
+        claimed++
+      }
+    }
+    return claimed
   },
 })
 
@@ -95,6 +121,12 @@ export const listByUser = query({
 export const remove = mutation({
   args: { id: v.id("invitations") },
   handler: async (ctx, args) => {
+    const user = await authComponent.getAuthUser(ctx)
+    if (!user) throw new Error("Harus login untuk menghapus")
+    const inv = await ctx.db.get(args.id)
+    if (!inv) return
+    // Owner-only: cegah hapus undangan orang lain.
+    if (inv.userId && inv.userId !== user._id) throw new Error("Bukan undangan kamu")
     await ctx.db.delete(args.id)
   },
 })

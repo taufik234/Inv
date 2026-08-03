@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect, useCallback } from "react"
 import { useParams } from "react-router-dom"
-import { useQuery, useMutation } from "convex/react"
+import { useMutation } from "convex/react"
 import { motion, AnimatePresence } from "framer-motion"
 import { Helmet } from "react-helmet-async"
 import { Heart, Loader2 } from "lucide-react"
@@ -10,6 +10,7 @@ import { Button } from "../components/ui/button"
 import { TicketCard } from "../components/ticket-card"
 import { InteractiveBouquet } from "../components/interactive-bouquet"
 import { api } from "../../convex/_generated/api"
+import { useInvitationData } from "../lib/use-invitation-data"
 import type { Id } from "../../convex/_generated/dataModel"
 
 function isValidConvexId(id: string): id is Id<"invitations"> {
@@ -38,7 +39,7 @@ export default function Invitation() {
 }
 
 function Wizard({ id }: { id: Id<"invitations"> }) {
-  const invitation = useQuery(api.invitations.get, { id })
+  const { invitation } = useInvitationData(id)
   const acceptInvitation = useMutation(api.responses.accept)
 
   const [step, setStep] = useState<"loading" | "proposal" | "ticket">("loading")

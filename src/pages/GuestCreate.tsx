@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { useNavigate } from "react-router-dom"
-import { useMutation, useQuery } from "convex/react"
+import { useMutation } from "convex/react"
 import { motion, AnimatePresence } from "framer-motion"
 import {
   Heart, Upload, ArrowRight, ArrowLeft, Sun, Sunset, Moon, Coffee,
@@ -108,7 +108,6 @@ type Step = 0 | 1 | 2 | 3 | 4 | 5
 export default function GuestCreate() {
   const navigate = useNavigate()
   const createInvitation = useMutation(api.invitations.create)
-  const currentUser = useQuery(api.users.getCurrentUser)
 
   const [step, setStep] = useState<Step>(0)
   const [loading, setLoading] = useState(false)
@@ -158,7 +157,7 @@ export default function GuestCreate() {
   const handleSubmit = async () => {
     setLoading(true)
     try {
-      const userId = currentUser?._id
+      // #9: userId ditentukan server (auth). Client tak kirim userId lagi.
       const id = await createInvitation({
         inviteeName: inviteeName.trim(),
         senderName: senderName.trim() || undefined,
@@ -170,7 +169,6 @@ export default function GuestCreate() {
         locationUrl: locationUrl.trim() || undefined,
         activities: activities.length ? activities.join(", ") : undefined,
         dressCode: dressCode || undefined,
-        userId,
         template,
       })
 

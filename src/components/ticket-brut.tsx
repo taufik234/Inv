@@ -1,6 +1,5 @@
 "use client"
 
-import { useState, useCallback } from "react"
 import { motion } from "framer-motion"
 import {
   Heart,
@@ -13,6 +12,7 @@ import {
   Check,
 } from "lucide-react"
 import { TicketActions } from "./ticket-actions"
+import { useTicketActions } from "../lib/use-ticket-actions"
 import type { TicketData } from "./ticket-card"
 
 // Template brut: neobrutalism, hard shadow, warna primer (merah/kuning/biru),
@@ -26,7 +26,7 @@ export function TicketCardBrut({
   passCode: string
   ticketRef: React.RefObject<HTMLDivElement | null>
 }) {
-  const [copied, setCopied] = useState(false)
+  const { copied, copy } = useTicketActions(invitation, passCode)
   const mono = { fontFamily: "var(--font-jbmono)" }
   const sans = { fontFamily: "var(--font-grotesk)" }
 
@@ -44,23 +44,6 @@ export function TicketCardBrut({
         month: "short",
       })
     : ""
-
-  const handleCopy = useCallback(async () => {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(`#${passCode}`)
-      } else {
-        const ta = document.createElement("textarea")
-        ta.value = `#${passCode}`
-        document.body.appendChild(ta)
-        ta.select()
-        document.execCommand("copy")
-        document.body.removeChild(ta)
-      }
-    } catch { /* silent */ }
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }, [passCode])
 
   const tagStyles = ["bg-[#FFE500] text-black", "bg-white text-black", "bg-[#FF2D00] text-white"]
 
@@ -237,7 +220,7 @@ export function TicketCardBrut({
                 <span className="text-xs font-bold tracking-wider text-white" style={mono}>#{passCode}</span>
               </div>
               <button
-                onClick={handleCopy}
+                onClick={copy}
                 aria-label="Salin kode pass"
                 className="border-2 border-white bg-white p-1.5 transition-colors hover:bg-[#FFE500] hover:border-[#FFE500]"
               >

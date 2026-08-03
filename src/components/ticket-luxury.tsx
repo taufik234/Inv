@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useCallback } from "react"
+import { useState } from "react"
 import { motion } from "framer-motion"
 import {
   Sparkles,
@@ -16,6 +16,7 @@ import {
   Check,
 } from "lucide-react"
 import { TicketActions } from "./ticket-actions"
+import { useTicketActions } from "../lib/use-ticket-actions"
 import type { TicketData } from "./ticket-card"
 
 // Template luxury: theme amber/gold, selalu dark-premium, serif Playfair.
@@ -29,8 +30,8 @@ export function TicketCardLuxury({
   passCode: string
   ticketRef: React.RefObject<HTMLDivElement | null>
 }) {
-  const [copied, setCopied] = useState(false)
   const [isDark, setIsDark] = useState(true)
+  const { copied, copy } = useTicketActions(invitation, passCode)
 
   const locName = invitation.locationName || invitation.location
   const locUrl = invitation.locationUrl
@@ -47,23 +48,6 @@ export function TicketCardLuxury({
         year: "numeric",
       })
     : ""
-
-  const handleCopy = useCallback(async () => {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(`#${passCode}`)
-      } else {
-        const ta = document.createElement("textarea")
-        ta.value = `#${passCode}`
-        document.body.appendChild(ta)
-        ta.select()
-        document.execCommand("copy")
-        document.body.removeChild(ta)
-      }
-    } catch { /* silent */ }
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }, [passCode])
 
   const toggleTheme = () => setIsDark(d => !d)
 
@@ -233,7 +217,7 @@ export function TicketCardLuxury({
             <div className="barcode mb-4 h-12 w-[220px] rounded-sm opacity-80" />
 
             <button
-              onClick={handleCopy}
+              onClick={copy}
               className="group flex items-center gap-2 rounded-full border border-amber-400/30 bg-amber-400/5 py-1.5 px-4 transition-all hover:bg-amber-400/10"
             >
               <span className="font-mono text-xs tracking-wider text-amber-200">#{passCode}</span>

@@ -1,6 +1,6 @@
 "use client"
 
-import { useState, useEffect, useRef, useCallback } from "react"
+import { useState, useEffect, useRef } from "react"
 import { motion } from "framer-motion"
 import {
   Heart,
@@ -23,6 +23,7 @@ import { getDateNightTitle } from "../lib/date-title"
 import { useTheme } from "../lib/use-theme"
 import type { Id } from "../../convex/_generated/dataModel"
 import { TicketActions } from "./ticket-actions"
+import { useTicketActions } from "../lib/use-ticket-actions"
 import { TicketCardLuxury } from "./ticket-luxury"
 import { TicketCardBrut } from "./ticket-brut"
 
@@ -60,7 +61,7 @@ export function TicketCard({ invitation }: { invitation: TicketData }) {
 
 // ── Template modern (default) — desain lama dipertahankan ──
 function ModernTicket({ invitation, passCode, ticketRef }: { invitation: TicketData; passCode: string; ticketRef: React.RefObject<HTMLDivElement | null> }) {
-  const [copied, setCopied] = useState(false)
+  const { copied, copy } = useTicketActions(invitation, passCode)
   const { dark, toggle } = useTheme()
   const barcodeRef = useRef<HTMLCanvasElement>(null)
   const isDark = dark
@@ -68,23 +69,6 @@ function ModernTicket({ invitation, passCode, ticketRef }: { invitation: TicketD
   const sender = invitation.senderName || "Seseorang"
   const locName = invitation.locationName || invitation.location
   const locUrl = invitation.locationUrl
-
-  const handleCopy = useCallback(async () => {
-    try {
-      if (navigator.clipboard?.writeText) {
-        await navigator.clipboard.writeText(`#${passCode}`)
-      } else {
-        const ta = document.createElement("textarea")
-        ta.value = `#${passCode}`
-        document.body.appendChild(ta)
-        ta.select()
-        document.execCommand("copy")
-        document.body.removeChild(ta)
-      }
-    } catch { /* silent */ }
-    setCopied(true)
-    setTimeout(() => setCopied(false), 2000)
-  }, [passCode])
 
   // Barcode — deterministic hash dari invitation id
   useEffect(() => {
@@ -427,7 +411,7 @@ function ModernTicket({ invitation, passCode, ticketRef }: { invitation: TicketD
             />
 
             <button
-              onClick={handleCopy}
+              onClick={copy}
               className={`group flex items-center gap-2 rounded-full border py-1.5 px-4 transition-all ${
                 isDark
                   ? "border-zinc-700 bg-zinc-900 hover:border-rose-500/50 hover:bg-zinc-800"

@@ -1,7 +1,7 @@
 "use client"
 
-import { useState } from "react"
-import { useNavigate } from "react-router-dom"
+import { useState, useEffect } from "react"
+import { useNavigate, useParams } from "react-router-dom"
 import { useMutation } from "convex/react"
 import { motion, AnimatePresence } from "framer-motion"
 import {
@@ -13,7 +13,9 @@ import { Button } from "../components/ui/button"
 import { Input } from "../components/ui/input"
 import { Label } from "../components/ui/label"
 import { Textarea } from "../components/ui/textarea"
+import { useInvitationData } from "../lib/use-invitation-data"
 import { api } from "../../convex/_generated/api"
+import type { Id } from "../../convex/_generated/dataModel"
 
 const MAX_BYTES = 1 * 1024 * 1024
 const ACTIVITIES = [
@@ -107,7 +109,11 @@ type Step = 0 | 1 | 2 | 3 | 4 | 5
 
 export default function GuestCreate() {
   const navigate = useNavigate()
+  const { id } = useParams<{ id: string }>()
+  const isEdit = Boolean(id)
   const createInvitation = useMutation(api.invitations.create)
+  const updateInvitation = useMutation(api.invitations.update)
+  const { invitation, loading: fetching } = useInvitationData(isEdit ? id as Id<"invitations"> : undefined)
 
   const [step, setStep] = useState<Step>(0)
   const [loading, setLoading] = useState(false)
@@ -130,6 +136,29 @@ export default function GuestCreate() {
 
   const [dressCode, setDressCode] = useState("")
   const [template, setTemplate] = useState<"modern" | "luxury" | "brut">("modern")
+
+  // Edit mode: prefill form dari data undangan yang ada.
+  useEffect(() => {
+    if (!isEdit || !invitation) return
+    setStep(4) // langsung ke langkah terakhir utk edit cepat
+    setInviteeName(invitation.inviteeName || "")
+    setSenderName(invitation.senderName || "")
+    setMessage(invitation.message || "")
+    setPhotoPreview(invitation.photoUrl || null)
+    setDate(invitation.dateSelected || today())
+    setLocationName(invitation.locationName || "")
+    setLocationUrl(invitation.locationUrl || "")
+    setDressCode(invitation.dressCode || "")
+    setTemplate(invitation.template || "modern")
+    // time split •
+    if (invitation.timeSelected?.includes("•")) {
+      const [slot, jam] = invitation.timeSelected.split("•").map(s => s.trim())
+      setTimeSlot(slot || "")
+      setSpecificTime(jam || "")
+    }
+    // activities comma → array
+    setActivities(invitation.activities ? invitation.activities.split(",").map(a => a.trim()).filter(Boolean) : [])
+  }, [isEdit, invitation])
 
   const handlePhoto = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -154,29 +183,37 @@ export default function GuestCreate() {
     window.scrollTo({ top: 0, behavior: "auto" })
   }
 
+  const payload = {
+    inviteeName: inviteeName.trim(),
+    senderName: senderName.trim() || undefined,
+    photoUrl: photoPreview || undefined,
+    message: message.trim() || undefined,
+    dateSelected: date || undefined,
+    timeSelected: timeSlot && specificTime ? `${timeSlot} • ${specificTime}` : undefined,
+    locationName: locationName.trim() || undefined,
+    locationUrl: locationUrl.trim() || undefined,
+    activities: activities.length ? activities.join(", ") : undefined,
+    dressCode: dressCode || undefined,
+    template,
+  }
+
   const handleSubmit = async () => {
     setLoading(true)
     try {
-      // #9: userId ditentukan server (auth). Client tak kirim userId lagi.
-      const id = await createInvitation({
-        inviteeName: inviteeName.trim(),
-        senderName: senderName.trim() || undefined,
-        photoUrl: photoPreview || undefined,
-        message: message.trim() || undefined,
-        dateSelected: date || undefined,
-        timeSelected: timeSlot && specificTime ? `${timeSlot} • ${specificTime}` : undefined,
-        locationName: locationName.trim() || undefined,
-        locationUrl: locationUrl.trim() || undefined,
-        activities: activities.length ? activities.join(", ") : undefined,
-        dressCode: dressCode || undefined,
-        template,
-      })
+      if (isEdit && id) {
+        // Fase 3: update undangan existing.
+        await updateInvitation({ ...payload, id: id as Id<"invitations"> })
+        navigate(`/guest/success?id=${id}&name=${encodeURIComponent(inviteeName)}&edited=1`)
+        return
+      }
+      // #9: userId ditentukan server (auth). Client tak kirim userId.
+      const created = await createInvitation(payload as never)
 
       const local = JSON.parse(localStorage.getItem("invitations") || "[]")
-      local.push({ id, inviteeName, createdAt: new Date().toISOString() })
+      local.push({ id: created, inviteeName, createdAt: new Date().toISOString() })
       localStorage.setItem("invitations", JSON.stringify(local))
 
-      navigate(`/guest/success?id=${id}&name=${encodeURIComponent(inviteeName)}`)
+      navigate(`/guest/success?id=${created}&name=${encodeURIComponent(inviteeName)}`)
     } catch (e) {
       // Ambil pesan error dari convex mutation (validasi server), fallback generic.
       const msg = e instanceof Error ? e.message : ""
@@ -184,6 +221,28 @@ export default function GuestCreate() {
         msg && !msg.includes("Cannot read") && !msg.includes("Error invoking")
           ? msg
           : "Gagal menyimpan ke server. Coba lagi atau refresh."
+      )
+    }
+  }
+
+  // Edit mode: tunggu fetch. Kalau undangan tak ada → error.
+  if (isEdit) {
+    if (fetching) {
+      return (
+        <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center">
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-zinc-300 border-t-rose-500 dark:border-zinc-700 dark:border-t-rose-400" />
+        </div>
+      )
+    }
+    if (!invitation) {
+      return (
+        <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4">
+          <div className="max-w-sm text-center">
+            <Heart className="mx-auto mb-4 h-10 w-10 text-zinc-600" />
+            <h1 className="mb-2 text-lg font-semibold text-zinc-900 dark:text-zinc-100">Undangan tidak ditemukan</h1>
+            <Button onClick={() => navigate("/guest")}>Buat Undangan Baru</Button>
+          </div>
+        </div>
       )
     }
   }
@@ -214,7 +273,7 @@ export default function GuestCreate() {
                   <Heart className="h-5 w-5 fill-rose-500 text-rose-500" />
                 </div>
                 <div>
-                  <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">Buat Undangan</h2>
+                  <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">{isEdit ? "Edit Undangan" : "Buat Undangan"}</h2>
                   <p className="text-xs text-zinc-600 dark:text-zinc-400">Isi data diri dulu yuk</p>
                 </div>
               </div>
@@ -441,7 +500,7 @@ export default function GuestCreate() {
               <div className="flex gap-2">
                 <Button variant="ghost" onClick={() => goTo(3)}><ArrowLeft className="h-4 w-4" /> Kembali</Button>
                 <Button className="flex-1" onClick={handleSubmit} disabled={loading}>
-                  {loading ? "Menyimpan..." : "Buat Undangan!"} {!loading && <Sparkles className="h-4 w-4" />}
+                  {loading ? "Menyimpan..." : isEdit ? "Simpan Perubahan!" : "Buat Undangan!"} {!loading && <Sparkles className="h-4 w-4" />}
                 </Button>
               </div>
             </motion.div>

@@ -41,8 +41,9 @@ export default function Invitation() {
 function Wizard({ id }: { id: Id<"invitations"> }) {
   const { invitation } = useInvitationData(id)
   const acceptInvitation = useMutation(api.responses.accept)
+  const rejectInvitation = useMutation(api.responses.reject)
 
-  const [step, setStep] = useState<"loading" | "proposal" | "ticket">("loading")
+  const [step, setStep] = useState<"loading" | "proposal" | "ticket" | "rejected">("loading")
   const [view, setView] = useState<"ticket" | "bouquet">("ticket")
   const [msg, setMsg] = useState("")
   const [submitting, setSubmitting] = useState(false)
@@ -83,6 +84,8 @@ function Wizard({ id }: { id: Id<"invitations"> }) {
         if (invitation.status === "ACCEPTED") {
           setStep("ticket")
           setTimeout(() => startConfetti(), 300)
+        } else if (invitation.status === "REJECTED") {
+          setStep("rejected")
         } else {
           const t = setTimeout(() => setStep("proposal"), 400)
           return () => clearTimeout(t)
@@ -158,6 +161,14 @@ function Wizard({ id }: { id: Id<"invitations"> }) {
       await acceptInvitation({ invitationId: id, message: msg || undefined })
       setStep("ticket")
       setTimeout(() => startConfetti(), 100)
+    } catch { /* silent */ } finally { setSubmitting(false) }
+  }
+
+  const handleReject = async () => {
+    setSubmitting(true)
+    try {
+      await rejectInvitation({ invitationId: id, message: msg || undefined })
+      setStep("rejected")
     } catch { /* silent */ } finally { setSubmitting(false) }
   }
 
@@ -288,7 +299,31 @@ function Wizard({ id }: { id: Id<"invitations"> }) {
                     Ga ah
                   </button>
                 </div>
+
+                {/* Fase 3: tombol Tolak tegas (di bawah tombol lari) */}
+                <button
+                  onClick={handleReject}
+                  disabled={submitting}
+                  className="w-full rounded-md px-4 py-2 text-xs text-zinc-400 underline-offset-4 hover:text-rose-500 hover:underline dark:text-zinc-500 dark:hover:text-rose-400"
+                >
+                  Tolak undangan ini
+                </button>
               </div>
+            </motion.div>
+          )}
+
+          {/* ═══ REJECTED (Pensé) ═══ */}
+          {step === "rejected" && (
+            <motion.div key="rejected" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -20 }} transition={{ duration: 0.3 }} className="flex w-full flex-col items-center text-center">
+              <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-full border border-zinc-200 bg-zinc-100 dark:border-zinc-700 dark:bg-zinc-900">
+                <Heart className="h-10 w-10 text-zinc-400" />
+              </div>
+              <h1 className="mb-2 text-3xl font-bold text-zinc-900 dark:text-zinc-50" style={{ fontFamily: "var(--font-great-vibes)" }}>
+                Pensé, deh
+              </h1>
+              <p className="max-w-sm text-sm text-zinc-600 dark:text-zinc-400">
+                {invitation.inviteeName} belum siap untuk kencan ini sekarang. Semoga lain kali ya.
+              </p>
             </motion.div>
           )}
 

@@ -15,8 +15,8 @@
 - [x] #10: Lengkapi `README.md` (setup Convex, Better Auth, env, & deploy) + `.env.example`.
 
 ## FASE 3: Core Flow & Interactive (P3)
-- [ ] Fitur Edit Undangan di route `/guest/{id}/edit` (reuse `GuestCreate` + update mutation).
-- [ ] Handling 3 status (`PENDING`, `ACCEPTED`, `REJECTED`) di `Invitation.tsx` + tombol Tolak + fallback UI saat ditolak ("Pensé").
+- [x] Fitur Edit Undangan di route `/guest/{id}/edit` (reuse `GuestCreate` + update mutation).
+- [x] Handling 3 status (`PENDING`, `ACCEPTED`, `REJECTED`) di `Invitation.tsx` + tombol Tolak + fallback UI saat ditolak ("Pensé").
 
 ## FASE 4: Ticket Interactivity & Sharing (P4)
 - [ ] Live Countdown Timer ke `dateSelected` dengan dukungan `prefers-reduced-motion`.

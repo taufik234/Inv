@@ -18,6 +18,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/guest" element={<GuestCreate />} />
+          <Route path="/guest/:id/edit" element={<GuestCreate />} />
           <Route path="/guest/success" element={<GuestSuccess />} />
           <Route path="/i/:id" element={<Invitation />} />
           <Route path="/dashboard" element={<Dashboard />} />

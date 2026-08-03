@@ -79,6 +79,60 @@ export const create = mutation({
   },
 })
 
+// Fase 3: update undangan. Owner-only (atau guest yang punya aset belum terklaim).
+export const update = mutation({
+  args: {
+    id: v.id("invitations"),
+    inviteeName: v.optional(v.string()),
+    senderName: v.optional(v.string()),
+    photoUrl: v.optional(v.string()),
+    message: v.optional(v.string()),
+    dateSelected: v.optional(v.string()),
+    timeSelected: v.optional(v.string()),
+    locationName: v.optional(v.string()),
+    locationUrl: v.optional(v.string()),
+    activities: v.optional(v.string()),
+    dressCode: v.optional(v.string()),
+    template: v.optional(v.union(v.literal("modern"), v.literal("luxury"), v.literal("brut"))),
+  },
+  handler: async (ctx, args) => {
+    const user = await authComponent.getAuthUser(ctx)
+    const inv = await ctx.db.get(args.id)
+    if (!inv) throw new Error("Undangan tidak ditemukan")
+    // Owner check: kalau undangan punya pemilik, harus user itu. Guest aset (tanpa pemilik) boleh edit.
+    if (inv.userId && user?._id !== inv.userId) throw new Error("Bukan undangan kamu")
+
+    const inviteeName = clean(args.inviteeName, 60)
+    if (!inviteeName) throw new Error("Nama doi wajib diisi")
+    if (isPastDate(args.dateSelected)) throw new Error("Tanggal tidak boleh di masa lalu")
+    const locationUrl = clean(args.locationUrl, 200)
+    if (locationUrl && !/^https?:\/\//i.test(locationUrl)) {
+      throw new Error("Link lokasi harus berupa URL valid (http/https)")
+    }
+    const activities = clean(args.activities)
+      ?.split(",")
+      .map(a => a.trim())
+      .filter(Boolean)
+      .slice(0, 12)
+      .join(", ")
+
+    await ctx.db.patch(args.id, {
+      inviteeName,
+      senderName: clean(args.senderName, 60),
+      photoUrl: clean(args.photoUrl, 1_500_000),
+      message: clean(args.message, 500),
+      dateSelected: clean(args.dateSelected, 20),
+      timeSelected: clean(args.timeSelected, 20),
+      locationName: clean(args.locationName, 100),
+      locationUrl,
+      activities,
+      dressCode: clean(args.dressCode, 60),
+      template: args.template,
+    })
+    return args.id
+  },
+})
+
 // #5: Attach localStorage (guest) invitations ke user login.
 // Hanya patch invitation yang BELUM punya userId (aset guest tak terklaim).
 export const claimLocal = mutation({

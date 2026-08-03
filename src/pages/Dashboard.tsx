@@ -19,6 +19,7 @@ import {
   Loader2,
   Inbox,
   LogOut,
+  Pencil,
 } from "lucide-react"
 import { Button } from "../components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../components/ui/card"
@@ -267,6 +268,17 @@ export default function Dashboard() {
                           >
                             <a href={`/i/${inv._id}`} target="_blank" rel="noopener noreferrer">
                               <ExternalLink className="h-4 w-4" />
+                            </a>
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="icon"
+                            className="h-8 w-8 text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100"
+                            title="Edit undangan"
+                            asChild
+                          >
+                            <a href={`/guest/${inv._id}/edit`}>
+                              <Pencil className="h-4 w-4" />
                             </a>
                           </Button>
                           <Button

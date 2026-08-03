@@ -1,6 +1,24 @@
 import { v } from "convex/values"
 import { mutation, query } from "./_generated/server"
 
+// Sanitasi string: trim + hilangkan koma ganda; tak jadi empty → undefined.
+function clean(v?: string, max = 500): string | undefined {
+  if (!v) return undefined
+  const s = v.trim().slice(0, max)
+  return s || undefined
+}
+
+// Validasi tanggal: tak boleh di masa lalu (hari ini masih OK).
+function isPastDate(dateStr?: string): boolean {
+  if (!dateStr) return false
+  const d = new Date(dateStr + "T12:00:00")
+  if (isNaN(d.getTime())) return true // format invalid = tolak
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  d.setHours(0, 0, 0, 0)
+  return d < today
+}
+
 export const create = mutation({
   args: {
     inviteeName: v.string(),
@@ -17,17 +35,36 @@ export const create = mutation({
     template: v.optional(v.union(v.literal("modern"), v.literal("luxury"), v.literal("brut"))),
   },
   handler: async (ctx, args) => {
+    const inviteeName = clean(args.inviteeName, 60)
+    if (!inviteeName) throw new Error("Nama doi wajib diisi")
+
+    // Bug #4: validasi & sanitasi.
+    if (isPastDate(args.dateSelected)) throw new Error("Tanggal tidak boleh di masa lalu")
+    const locationUrl = clean(args.locationUrl, 200)
+    if (locationUrl && !/^https?:\/\//i.test(locationUrl)) {
+      throw new Error("Link lokasi harus berupa URL valid (http/https)")
+    }
+    // photoUrl: jaga tetap data URL/base64 atau http, batas besar.
+    const photoUrl = clean(args.photoUrl, 1_500_000)
+    // activities: bersihkan spasi/koma ganda jadi separator rapi.
+    const activities = clean(args.activities)
+      ?.split(",")
+      .map(a => a.trim())
+      .filter(Boolean)
+      .slice(0, 12)
+      .join(", ")
+
     const id = await ctx.db.insert("invitations", {
-      inviteeName: args.inviteeName,
-      senderName: args.senderName,
-      photoUrl: args.photoUrl,
-      message: args.message,
-      dateSelected: args.dateSelected,
-      timeSelected: args.timeSelected,
-      locationName: args.locationName,
-      locationUrl: args.locationUrl,
-      activities: args.activities,
-      dressCode: args.dressCode,
+      inviteeName,
+      senderName: clean(args.senderName, 60),
+      photoUrl,
+      message: clean(args.message, 500),
+      dateSelected: clean(args.dateSelected, 20),
+      timeSelected: clean(args.timeSelected, 20),
+      locationName: clean(args.locationName, 100),
+      locationUrl,
+      activities,
+      dressCode: clean(args.dressCode, 60),
       status: "PENDING",
       userId: args.userId,
       createdAt: Date.now(),

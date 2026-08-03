@@ -22,6 +22,12 @@ export const invitationOG = httpAction(async (ctx, request) => {
     const title = `Undangan untuk ${name} 💕`
     const desc = invitation.message || `Seseorang spesial mengajak ${name} kencan. Mau?`
     const siteUrl = process.env.SITE_URL ?? "https://invitation.vercel.app"
+    // Bug #2: OG preview = photoUrl (jika ada), kalau tidak ada fallback default.
+    // Template label ikut biar pengirim tahu gaya tiketnya.
+    const templateLabel =
+      invitation.template === "luxury" ? "Template Luxury" :
+      invitation.template === "brut" ? "Template Brut" :
+      "Template Modern"
     const imageUrl = invitation.photoUrl
       ? invitation.photoUrl
       : `${siteUrl}/og-default.png`
@@ -50,12 +56,12 @@ export const invitationOG = httpAction(async (ctx, request) => {
   <meta name="twitter:description" content="${desc}" />
   <meta name="twitter:image" content="${imageUrl}" />
 
-  <!-- Redirect to the real app -->
-  <meta http-equiv="refresh" content="0; url=/" />
+  <!-- Redirect ke halaman undangan yang sebenarnya (Bug #1) -->
+  <meta http-equiv="refresh" content="0; url=/i/${id}" />
 </head>
 <body>
-  <p>${title}</p>
-  <script>window.location.href="/";</script>
+  <p>${title} - ${templateLabel}</p>
+  <script>window.location.href="/i/${id}";</script>
 </body>
 </html>`
 

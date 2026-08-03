@@ -33,10 +33,27 @@ function TicketPreview({ id }: { id: Id<"invitations"> }) {
   const invitation = useQuery(api.invitations.get, { id })
   const name = invitation?.inviteeName || "Doi"
 
+  // Bug #3: null (tak ada/telah dihapus) & undefined (loading) sama-sama di-handle.
   if (invitation === undefined) {
     return (
       <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-rose-500" />
+      </div>
+    )
+  }
+
+  if (invitation === null) {
+    return (
+      <div className="flex min-h-[calc(100vh-4rem)] items-center justify-center px-4">
+        <div className="max-w-sm text-center">
+          <Heart className="mx-auto mb-4 h-10 w-10 text-zinc-600" />
+          <h1 className="mb-2 text-lg font-semibold text-zinc-900 dark:text-zinc-100">
+            Undangan tidak ditemukan
+          </h1>
+          <p className="text-sm text-zinc-600 dark:text-zinc-400">
+            Undangan mungkin sudah dihapus. Buat yang baru dan bagikan lagi.
+          </p>
+        </div>
       </div>
     )
   }

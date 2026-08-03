@@ -179,8 +179,14 @@ export default function GuestCreate() {
       localStorage.setItem("invitations", JSON.stringify(local))
 
       navigate(`/guest/success?id=${id}&name=${encodeURIComponent(inviteeName)}`)
-    } catch {
-      setError("Gagal menyimpan ke server. Coba lagi atau refresh.")
+    } catch (e) {
+      // Ambil pesan error dari convex mutation (validasi server), fallback generic.
+      const msg = e instanceof Error ? e.message : ""
+      setError(
+        msg && !msg.includes("Cannot read") && !msg.includes("Error invoking")
+          ? msg
+          : "Gagal menyimpan ke server. Coba lagi atau refresh."
+      )
     }
   }
 

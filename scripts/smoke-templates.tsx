@@ -16,10 +16,11 @@ const mock = {
   message: "Malam ini untuk kita berdua",
 }
 
-const cases: { template: "modern" | "luxury" | "brut"; marker: string }[] = [
+const cases: { template: "modern" | "luxury" | "brut" | "tech"; marker: string }[] = [
   { template: "modern", marker: "Preview Mode" },
   { template: "luxury", marker: "Premium Invitation" },
   { template: "brut", marker: "INVITATION TICKET" },
+  { template: "tech", marker: "Invitation For" },
 ]
 
 let fail = 0

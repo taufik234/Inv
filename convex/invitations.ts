@@ -32,7 +32,7 @@ export const create = mutation({
     locationUrl: v.optional(v.string()),
     activities: v.optional(v.string()),
     dressCode: v.optional(v.string()),
-    template: v.optional(v.union(v.literal("modern"), v.literal("luxury"), v.literal("brut"))),
+    template: v.optional(v.union(v.literal("modern"), v.literal("luxury"), v.literal("brut"), v.literal("tech"))),
   },
   handler: async (ctx, args) => {
     // #9: userId ditentukan server. Jika login → user._id; guest → undefined.
@@ -93,7 +93,7 @@ export const update = mutation({
     locationUrl: v.optional(v.string()),
     activities: v.optional(v.string()),
     dressCode: v.optional(v.string()),
-    template: v.optional(v.union(v.literal("modern"), v.literal("luxury"), v.literal("brut"))),
+    template: v.optional(v.union(v.literal("modern"), v.literal("luxury"), v.literal("brut"), v.literal("tech"))),
   },
   handler: async (ctx, args) => {
     const user = await authComponent.getAuthUser(ctx)

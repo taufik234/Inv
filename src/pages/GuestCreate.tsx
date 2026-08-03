@@ -53,10 +53,27 @@ const TEMPLATES = [
   { id: "modern", name: "Modern", desc: "Bersih, minimalis, rose", dot: "bg-rose-500" },
   { id: "luxury", name: "Luxury", desc: "Mewah amber/gold, serif", dot: "bg-amber-400" },
   { id: "brut", name: "Brut", desc: "Neobrutalism, warna tegas", dot: "bg-[#FF2D00]" },
-] as const satisfies readonly { id: "modern" | "luxury" | "brut"; name: string; desc: string; dot: string }[]
+  { id: "tech", name: "Tech", desc: "Dark terminal, neon cyan", dot: "bg-cyan-400" },
+] as const satisfies readonly { id: "modern" | "luxury" | "brut" | "tech"; name: string; desc: string; dot: string }[]
 
 // Miniature visual tiap template (skeuomorphic, bukan teks)
-function TemplatePreview({ id }: { id: "modern" | "luxury" | "brut" }) {
+function TemplatePreview({ id }: { id: "modern" | "luxury" | "brut" | "tech" }) {
+  if (id === "tech") {
+    return (
+      <div className="relative h-20 overflow-hidden rounded-lg border border-cyan-500/30 bg-zinc-950 p-2 text-zinc-100">
+        <div className="mb-1 flex items-center gap-1">
+          <span className="h-1.5 w-1.5 rounded-full bg-cyan-400" />
+          <span className="text-[6px] font-bold uppercase tracking-widest text-cyan-400" style={{ fontFamily: "var(--font-jbmono)" }}>~/undangan</span>
+        </div>
+        <div className="text-[9px] font-bold" style={{ fontFamily: "var(--font-grotesk)" }}>Nama Doi</div>
+        <div className="mt-1 flex items-center gap-1">
+          <span className="flex h-3.5 w-3.5 items-center justify-center rounded bg-cyan-500/20"><Heart className="h-2 w-2 text-cyan-400" /></span>
+          <div className="h-1 flex-1 rounded-sm bg-cyan-500/20" />
+          <div className="h-1 flex-1 rounded-sm bg-fuchsia-500/20" />
+        </div>
+      </div>
+    )
+  }
   if (id === "brut") {
     return (
       <div className="relative h-20 overflow-hidden rounded-lg border-2 border-black bg-white p-2 text-black" style={{ boxShadow: "3px 3px 0 0 #000" }}>
@@ -135,7 +152,7 @@ export default function GuestCreate() {
   const [activities, setActivities] = useState<string[]>([])
 
   const [dressCode, setDressCode] = useState("")
-  const [template, setTemplate] = useState<"modern" | "luxury" | "brut">("modern")
+  const [template, setTemplate] = useState<"modern" | "luxury" | "brut" | "tech">("modern")
 
   // Edit mode: prefill form dari data undangan yang ada.
   useEffect(() => {

@@ -9,6 +9,7 @@ import { Heart, Loader2 } from "lucide-react"
 import { Button } from "../components/ui/button"
 import { TicketCard } from "../components/ticket-card"
 import { InteractiveBouquet } from "../components/interactive-bouquet"
+import { MusicToggle } from "../components/music-toggle"
 import { api } from "../../convex/_generated/api"
 import { useInvitationData } from "../lib/use-invitation-data"
 import type { Id } from "../../convex/_generated/dataModel"
@@ -222,6 +223,8 @@ function Wizard({ id }: { id: Id<"invitations"> }) {
       </Helmet>
 
       {step === "ticket" && <canvas ref={canvasRef} className="pointer-events-none fixed inset-0 z-50" />}
+      {/* Fase 5: musik latar */}
+      <MusicToggle />
       {/* Ambient — rose glow utk semua (brut pakai body bg neobrutalism, lihat effect) */}
       <div className="pointer-events-none fixed inset-0 flex items-center justify-center">
         <div className="h-[500px] w-[500px] rounded-full bg-rose-500/5 blur-[120px]" />

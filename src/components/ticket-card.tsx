@@ -27,6 +27,7 @@ import { Countdown } from "./countdown"
 import { useTicketActions } from "../lib/use-ticket-actions"
 import { TicketCardLuxury } from "./ticket-luxury"
 import { TicketCardBrut } from "./ticket-brut"
+import { TicketCardTech } from "./ticket-tech"
 
 export type TicketData = {
   _id: Id<"invitations"> | string
@@ -41,7 +42,7 @@ export type TicketData = {
   dressCode?: string
   message?: string
   photoUrl?: string
-  template?: "modern" | "luxury" | "brut"
+  template?: "modern" | "luxury" | "brut" | "tech"
 }
 
 // Dispatcher: pilih template tiket berdasar invitation.template
@@ -55,6 +56,9 @@ export function TicketCard({ invitation }: { invitation: TicketData }) {
   }
   if (template === "brut") {
     return <TicketCardBrut invitation={invitation} passCode={passCode} ticketRef={ticketRef} />
+  }
+  if (template === "tech") {
+    return <TicketCardTech invitation={invitation} passCode={passCode} ticketRef={ticketRef} />
   }
 
   return <ModernTicket invitation={invitation} passCode={passCode} ticketRef={ticketRef} />

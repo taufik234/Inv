@@ -23,5 +23,5 @@
 - [x] QR Code generator & Web Share API (`navigator.share`) + tombol salin cepat (WA, IG, X).
 
 ## FASE 5: Polish & PWA (P5)
-- [ ] Audio toggle (background music royalty-free) & opsi template Dark/Modern Tech.
-- [ ] Setup PWA (`vite-plugin-pwa`, `manifest.json`, icon set, offline shell caching).
+- [x] Audio toggle (background music royalty-free) & opsi template Dark/Modern Tech.
+- [x] Setup PWA (`vite-plugin-pwa`, `manifest.json`, icon set, offline shell caching).

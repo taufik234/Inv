@@ -23,6 +23,7 @@ import { getDateNightTitle } from "../lib/date-title"
 import { useTheme } from "../lib/use-theme"
 import type { Id } from "../../convex/_generated/dataModel"
 import { TicketActions } from "./ticket-actions"
+import { Countdown } from "./countdown"
 import { useTicketActions } from "../lib/use-ticket-actions"
 import { TicketCardLuxury } from "./ticket-luxury"
 import { TicketCardBrut } from "./ticket-brut"
@@ -368,6 +369,16 @@ function ModernTicket({ invitation, passCode, ticketRef }: { invitation: TicketD
                 >
                   {invitation.message}
                 </p>
+              </div>
+            )}
+
+            {/* Fase 4: countdown ke tanggal kencan */}
+            {invitation.dateSelected && (
+              <div className="mb-6">
+                <span className="mb-2 block font-mono text-[10px] uppercase tracking-widest text-zinc-500 dark:text-zinc-500">
+                  Hitung Mundur
+                </span>
+                <Countdown dateSelected={invitation.dateSelected} />
               </div>
             )}
           </div>

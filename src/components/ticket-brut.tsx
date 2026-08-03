@@ -12,6 +12,7 @@ import {
   Check,
 } from "lucide-react"
 import { TicketActions } from "./ticket-actions"
+import { Countdown } from "./countdown"
 import { useTicketActions } from "../lib/use-ticket-actions"
 import type { TicketData } from "./ticket-card"
 
@@ -187,6 +188,16 @@ export function TicketCardBrut({
                 "{invitation.message || "Malam ini hanya untuk kita berdua."}"
               </p>
             </div>
+
+            {/* Fase 4: countdown ke tanggal kencan (gaya neobrut) */}
+            {invitation.dateSelected && (
+              <div className="mb-4">
+                <p className="mb-2 text-center text-[10px] font-bold uppercase tracking-widest text-black/50" style={mono}>
+                  Hitung Mundur
+                </p>
+                <Countdown dateSelected={invitation.dateSelected} />
+              </div>
+            )}
           </div>
 
           {/* Perforation */}

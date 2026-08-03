@@ -16,6 +16,7 @@ import {
   Check,
 } from "lucide-react"
 import { TicketActions } from "./ticket-actions"
+import { Countdown } from "./countdown"
 import { useTicketActions } from "../lib/use-ticket-actions"
 import type { TicketData } from "./ticket-card"
 
@@ -196,6 +197,16 @@ export function TicketCardLuxury({
                 <p className={`pt-2 text-base italic ${isDark ? "text-amber-50/90" : "text-stone-800/90"}`} style={{ fontFamily: "var(--font-playfair)" }}>
                   “{invitation.message}”
                 </p>
+              </div>
+            )}
+
+            {/* Fase 4: countdown ke tanggal kencan */}
+            {invitation.dateSelected && (
+              <div className="mb-6">
+                <p className={`mb-2 text-center text-[10px] uppercase tracking-[0.3em] ${isDark ? "text-amber-200/60" : "text-amber-700/70"}`}>
+                  Hitung Mundur
+                </p>
+                <Countdown dateSelected={invitation.dateSelected} />
               </div>
             )}
           </div>

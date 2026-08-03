@@ -19,8 +19,8 @@
 - [x] Handling 3 status (`PENDING`, `ACCEPTED`, `REJECTED`) di `Invitation.tsx` + tombol Tolak + fallback UI saat ditolak ("Pensé").
 
 ## FASE 4: Ticket Interactivity & Sharing (P4)
-- [ ] Live Countdown Timer ke `dateSelected` dengan dukungan `prefers-reduced-motion`.
-- [ ] QR Code generator & Web Share API (`navigator.share`) + tombol salin cepat (WA, IG, X).
+- [x] Live Countdown Timer ke `dateSelected` dengan dukungan `prefers-reduced-motion`.
+- [x] QR Code generator & Web Share API (`navigator.share`) + tombol salin cepat (WA, IG, X).
 
 ## FASE 5: Polish & PWA (P5)
 - [ ] Audio toggle (background music royalty-free) & opsi template Dark/Modern Tech.
